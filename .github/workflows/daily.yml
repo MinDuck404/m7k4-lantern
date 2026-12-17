@@ -5,11 +5,13 @@ on:
   schedule:
     - cron: "0 2 * * *"
 
+concurrency:
+  group: daily-article-sync
+  cancel-in-progress: false
+
 jobs:
   sync:
     runs-on: ubuntu-latest
-    env:
-      API_KEY: ${{ secrets.API_KEY }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -19,5 +21,35 @@ jobs:
           python-version: "3.12"
       - name: Install dependencies
         run: python -m pip install -r requirements.txt
+      - name: Run tests
+        run: python -m unittest discover -v
       - name: Scrape and sync
-        run: python main.py
+        id: sync
+        env:
+          API_KEY: ${{ secrets.API_KEY }}
+        run: python main.py | tee sync-output.json
+        shell: bash
+      - name: Write safe sync summary
+        if: steps.sync.outcome == 'success'
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          result = json.loads(Path("sync-output.json").read_text()) if Path("sync-output.json").exists() else None
+          if result is None:
+              raise SystemExit("Missing sync output.")
+          keys = ("added", "updated", "skipped", "chunks")
+          summary = {key: result[key] for key in keys}
+          if any(type(value) is not int or value < 0 for value in summary.values()):
+              raise SystemExit("Sync output contains an invalid summary.")
+          Path("sync-summary.json").write_text(json.dumps(summary, sort_keys=True) + "\n")
+          PY
+      - name: Upload sync summary
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-sync-summary
+          path: sync-summary.json
+          if-no-files-found: ignore
+          retention-days: 14
