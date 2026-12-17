@@ -65,7 +65,8 @@ class ChatHandler(BaseHTTPRequestHandler):
         host = self.headers.get("Host")
         if self.path != "/ask":
             return self.send_error(404)
-        if host not in {"localhost:8765", "127.0.0.1:8765"} or self.headers.get("Origin") != f"http://{host}":
+        allowed = {"localhost:8765", "127.0.0.1:8765", "localhost:8766", "127.0.0.1:8766"}
+        if host not in allowed or self.headers.get("Origin") != f"http://{host}":
             return self.send_error(403)
         if self.headers.get_content_type() != "application/json":
             return self.send_error(415)

@@ -15,11 +15,11 @@ class LocalChatTest(unittest.TestCase):
         cls.addClassCleanup(cls.http.server_close)
         cls.addClassCleanup(cls.http.shutdown)
 
-    def send(self, payload, origin="http://127.0.0.1:8765"):
+    def send(self, payload, origin="http://127.0.0.1:8765", host="127.0.0.1:8765"):
         client = HTTPConnection(*self.http.server_address, timeout=4)
         self.addCleanup(client.close)
         client.request("POST", "/ask", json.dumps(payload), {
-            "Origin": origin, "Host": "127.0.0.1:8765", "Content-Type": "application/json"
+            "Origin": origin, "Host": host, "Content-Type": "application/json"
         })
         response = client.getresponse()
         return response.status, response.read()
@@ -31,6 +31,15 @@ class LocalChatTest(unittest.TestCase):
         status, body = self.send({"question": " Then? ", "history": history})
         self.assertEqual((status, json.loads(body)), (200, {"answer": "Try Apps."}))
         ask.assert_called_once_with("Then?", "test-only", history=history)
+
+    @patch.dict("os.environ", API_KEY="test-only")
+    @patch("server.assistant.ask", return_value="Try Apps.")
+    def test_localhost_alias_requires_matching_origin(self, ask):
+        payload = {"question": "Help"}
+        host = "localhost:8766"
+        self.assertEqual(self.send(payload, host=host)[0], 403)
+        self.assertEqual(self.send(payload, "http://" + host, host)[0], 200)
+        ask.assert_called_once()
 
     @patch.object(ChatHandler, "replay", True)
     @patch("server.assistant.ask")

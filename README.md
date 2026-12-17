@@ -1,10 +1,10 @@
 # OptiBot Mini-Clone
 
-A support panel for OptiSigns, backed by Gemini File Search. It answers questions from indexed Help Center articles and keeps four recent exchanges in the tab. It cannot modify an OptiSigns account.
+Click the robot in the lower-right corner to open OptiBot. The popup answers from indexed Help Center articles and sends up to four previous exchanges for context. It cannot change your OptiSigns account.
 
 ## Try it without a key
 
-With Python 3.12, run `python server.py --replay` and open [the local app](http://127.0.0.1:8765). Select the YouTube question. Replay serves the [recorded API answer](answer.png) from the [earlier 31-document Docker run](last-run.txt). Stop with Ctrl+C.
+With Python 3.12, run `python server.py --replay` and open [the local app](http://127.0.0.1:8765). Select the YouTube question. This read-only mode shows the [saved answer](answer.png) from an [earlier 31-document run](last-run.txt). Stop with Ctrl+C before switching to live chat.
 
 ## Run live
 
@@ -18,7 +18,7 @@ python assistant.py "How do I add a YouTube video?"
 python server.py
 ```
 
-Open the same local URL. Try pairing a screen, then ask a follow-up. **New chat** clears the conversation.
+Open the same URL, click the robot and type a question. Enter sends, Escape minimizes, and **New chat** clears the conversation.
 
 For Docker, export `API_KEY` first. The default command syncs once and exits.
 
