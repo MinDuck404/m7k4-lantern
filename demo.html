@@ -1,0 +1,114 @@
+﻿<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OptiBot · Guided demo</title>
+<style>
+*{box-sizing:border-box}
+:root{font-family:Manrope,"Segoe UI",sans-serif;color:#131c36;--blue:#3456ee}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 0 100%,#aeceff,transparent 56%),radial-gradient(ellipse at 95% 0,#c7caff,transparent 57%),#f5f8ff}
+button,a{font:inherit;cursor:pointer;color:inherit}
+button{border:0;background:none;padding:0}
+button:focus-visible,a:focus-visible{outline:4px solid #d16400;outline-offset:5px}
+header,footer,.row,.brand,.action,#source{display:flex;align-items:center;gap:14px}
+header,footer{justify-content:space-between}
+header{padding:26px 5vw}
+.brand{font-size:29px;font-weight:800;letter-spacing:-1.3px}
+.bot{display:inline-flex;align-items:center;justify-content:center;gap:.13em;width:1em;height:1em;border-radius:50% 50% 50% 18%;background:radial-gradient(circle at 23% 5%,#84bbff,#4166fe 49%,#2734cb 88%);box-shadow:inset 0 -0.04em .06em #12179133,0 .09em .2em #2039ec26;font-size:40px}
+.bot:before,.bot:after{content:"";background:white;width:.115em;height:.32em;border-radius:1em}
+header small,footer{font-size:16px;font-weight:600;color:#475579}
+main{width:min(92%,1150px);margin:auto;padding:2vh 0 6vh}
+#start{text-align:center;padding:10vh 0}
+#start .bot{font-size:108px}
+h1{font-size:clamp(36px,5vw,76px);line-height:1.12;letter-spacing:-.06em;margin:24px 0 40px}
+#ask{background:white;padding:15px 15px 15px 34px;width:min(100%,795px);border-radius:60px;justify-content:space-between;box-shadow:0 20px 60px #44559c24;font-size:clamp(18px,2vw,28px);font-weight:600;text-align:left;letter-spacing:-.03em}
+.action{background:var(--blue);color:white;padding:13px 24px;border-radius:32px;font-weight:700;font-size:18px}
+.action:hover,#ask:hover .action{background:#182fc3}
+#ask .action{width:60px;height:60px;font-size:34px;justify-content:center;flex:none}
+#chat{max-width:920px;margin:auto}
+.question{background:#233ddb;border-radius:28px 28px 6px 28px;color:white;width:fit-content;margin:0 0 22px auto;padding:16px 26px;font-size:23px;font-weight:600}
+article{border-radius:32px;background:white;padding:32px 42px;box-shadow:0 26px 80px #19348f17}
+h2{font-size:clamp(24px,2.2vw,36px);line-height:1.22;margin:0;letter-spacing:-.04em}
+ol{list-style:none;padding:0;counter-reset:step;margin:20px 0}
+li{position:relative;counter-increment:step;padding:6px 0 6px 46px;font-size:20px;line-height:1.48}
+li:before{content:counter(step);position:absolute;left:0;top:8px;color:#2244de;background:#edf2ff;border-radius:50%;width:28px;line-height:28px;text-align:center;font-size:16px;font-weight:bold}
+#source{background:#edf3ff;color:#173dc5;width:100%;text-align:left;padding:18px 21px;border-radius:18px;font-size:20px;font-weight:bold}
+#source small{display:block;color:#475579;font-weight:600;margin-bottom:3px;font-size:15px}
+#source:hover{background:#dbe7ff}
+#source span:last-child{margin-left:auto;font-size:26px}
+#guide{padding:36px 44px}
+#guide a{color:#234ad9;text-decoration:none;font-weight:bold}
+#guide h2{margin:14px 0 28px}
+#step{display:grid;grid-template-columns:34% 1fr;align-items:center;gap:32px;min-height:420px}
+#step b{color:#284bea;letter-spacing:.1em}
+h3{font-size:37px;line-height:1.17;letter-spacing:-.045em;margin:18px 0}
+#step p{font-size:21px;line-height:1.55;color:#465677}
+#shot{width:100%;max-height:420px;object-fit:contain}
+footer{margin-top:22px}
+[hidden]{display:none!important}
+@media(max-width:760px){
+header{padding:18px 4vw}.brand{font-size:22px}header small{font-size:13px}
+#step{grid-template-columns:1fr;gap:5px}#guide,article{padding:22px}
+li,#source,.question,#step p{font-size:17px}#ask{padding-left:20px}
+#ask .action{width:46px;height:46px}h3{font-size:28px}#step{min-height:0}
+}
+</style>
+<header><div class="brand"><span class="bot"></span>OptiBot</div><small>Guided demo &nbsp; / &nbsp; Saved Gemini response</small></header>
+<main>
+<section id="start">
+<span class="bot"></span>
+<h1>What can I help with?</h1>
+<button id="ask" class="row"><span>How do I add a YouTube video?</span><span class="action" aria-hidden="true">↑</span></button>
+</section>
+<section id="chat" hidden>
+<div class="question">How do I add a YouTube video?</div>
+<article>
+<div class="row"><span class="bot"></span><h2 tabindex="-1">To add a YouTube video to your digital signs:</h2></div>
+<ol>
+<li>Go to <strong>Files/Assets</strong> &gt; <strong>Apps</strong> in the OptiSigns portal.</li>
+<li>Search for and select the <strong>YouTube</strong> app.</li>
+<li>Enter a name for your asset and paste the public or unlisted YouTube video (or Short) link into the <strong>URL</strong> field.</li>
+<li>Optionally configure display or playback options (such as choosing a specific segment to play).</li>
+<li>Click <strong>Save</strong> to add the asset to your <strong>Files/Assets</strong>, and then deploy it to your screen or playlist.</li>
+</ol>
+<button id="source"><span><small>Source · support.optisigns.com</small>How to Use YouTube with OptiSigns</span><span aria-hidden="true">→</span></button>
+</article>
+</section>
+<article id="guide" hidden>
+<a href="https://support.optisigns.com/hc/en-us/articles/360051014713-How-to-Use-YouTube-with-OptiSigns" target="_blank" rel="noopener">OptiSigns Help Center ↗</a>
+<h2 tabindex="-1">How to Use YouTube with OptiSigns</h2>
+<div id="step" aria-live="polite">
+<div><b></b><h3></h3><p></p></div>
+<img id="shot" referrerpolicy="no-referrer" alt="">
+</div>
+<footer><button id="back">← Back to answer</button><button id="next" class="action">Next →</button></footer>
+</article>
+</main>
+<script>
+const get = selector => document.querySelector(selector);
+const steps = [
+  ["Open Apps", "In the OptiSigns portal, choose Files/Assets, then select Apps.", "56994997158675"],
+  ["Choose YouTube", "For one video or Short, select the first app. The Playlist app plays a whole list instead.", "56995007312531"],
+  ["Paste your link", "Name the asset and add a public or unlisted video URL. Click Save, then assign it to your screen.", "56994997159315"]
+];
+let index = 0;
+function show(id) {
+  for (const panel of document.querySelectorAll("main > *")) panel.hidden = panel.id !== id;
+  get("#" + id + " h2, #" + id + " button").focus();
+  window.scrollTo(0, 0);
+}
+function showStep(i) {
+  index = i;
+  const [title, text, attachment] = steps[i];
+  get("#step b").textContent = "STEP 0" + (i + 1) + " / 03";
+  get("#step h3").textContent = title;
+  get("#step p").textContent = text;
+  get("#shot").alt = "OptiSigns Help Center screenshot · " + title;
+  get("#shot").src = "https://support.optisigns.com/hc/article_attachments/" + attachment;
+  get("#next").textContent = i === steps.length - 1 ? "Restart ↺" : "Next →";
+}
+get("#ask").onclick = get("#back").onclick = () => show("chat");
+get("#source").onclick = () => { showStep(0); show("guide"); };
+get("#next").onclick = () => index === steps.length - 1 ? show("start") : showStep(index + 1);
+</script>
+</html>

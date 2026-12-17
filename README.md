@@ -2,6 +2,8 @@
 
 Scrapes 30+ OptiSigns support articles into Markdown and syncs changed files to Gemini File Search. The assistant answers from those files with article URL citations.
 
+Open [demo.html](demo.html) in a browser for a guided replay of the saved Gemini answer. The three walkthrough images load from the OptiSigns Help Center.
+
 ## Run locally
 
 Requires Python 3.12 and a Gemini API key. Install dependencies and set `API_KEY` (or `GEMINI_API_KEY`) in your shell:
