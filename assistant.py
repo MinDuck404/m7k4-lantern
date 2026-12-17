@@ -19,9 +19,17 @@ STORE_DISPLAY_NAME = "m7k4-lantern"
 MODEL = "gemini-3.5-flash-lite"
 MAX_TOKENS_PER_CHUNK = 200
 MAX_OVERLAP_TOKENS = 20
+MAX_UPLOAD_POLL_ATTEMPTS = 60
 HASH_METADATA_KEY = "document_sha256"
 SOURCE_METADATA_KEY = "source_name"
 ARTICLE_URL_METADATA_KEY = "article_url"
+INSUFFICIENT_EVIDENCE = "I couldn’t find enough information in the available support articles to answer that."
+CANONICAL_ARTICLES = {
+    "youtube": "article-360051014713.md",
+    "youtube_playlist": "article-360059386254.md",
+    "playlist": "article-4414558295955.md",
+    "getting_started": "article-18823504383891.md",
+}
 SYSTEM_PROMPT = """You are OptiBot, the customer-support bot for OptiSigns.com.
 
 • Tone: helpful, factual, concise.
@@ -33,6 +41,7 @@ logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 logging.getLogger("google_genai").setLevel(logging.WARNING)
 logging.getLogger("google.genai").setLevel(logging.WARNING)
 logging.getLogger("httpx").setLevel(logging.WARNING)
+logging.getLogger("httpx2").setLevel(logging.WARNING)
 logger = logging.getLogger(__name__)
 
 
@@ -76,9 +85,15 @@ def _get_store(client: Any) -> Any:
 
 
 def _wait_for_upload(client: Any, operation: Any) -> Any:
-    while not _value(operation, "done", False):
+    polls = 0
+    while not _value(operation, "done", False) and polls < MAX_UPLOAD_POLL_ATTEMPTS:
         time.sleep(5)
         operation = client.operations.get(operation)
+        polls += 1
+    if not _value(operation, "done", False):
+        raise RuntimeError(
+            f"Gemini document upload did not finish after {MAX_UPLOAD_POLL_ATTEMPTS} checks."
+        )
     error = _value(operation, "error")
     if error:
         raise RuntimeError(f"Gemini document upload failed: {error}")
@@ -155,18 +170,42 @@ def _format_answer(interaction: Any) -> str:
             for annotation in _value(block, "annotations", []) or []:
                 if _value(annotation, "type") != "file_citation":
                     continue
-                metadata = _value(annotation, "custom_metadata", {}) or {}
+                metadata = _metadata(annotation)
                 url = metadata.get(ARTICLE_URL_METADATA_KEY)
+                source_name = metadata.get(SOURCE_METADATA_KEY, "")
+                match = re.fullmatch(
+                    r"https://support\.optisigns\.com/hc/en-us/articles/(\d+)(?:-[^\s?#]*)?",
+                    str(url or ""),
+                )
+                if not match or source_name != f"article-{match.group(1)}.md":
+                    continue
                 if url and url not in citations and len(citations) < 3:
                     citations.append(url)
 
     answer_text = "\n".join(answer).strip() or _value(
         interaction, "output_text", ""
     )
-    if citations:
-        answer_text += "\n\nSources:\n" + "\n".join(
-            f"- Article URL: {url}" for url in citations
-        )
+    if not citations:
+        return INSUFFICIENT_EVIDENCE
+
+    answer_text = re.sub(
+        r"\[([^\]]+)\]\(https://support\.optisigns\.com/hc/en-us/articles/[^)]+\)",
+        r"\1",
+        answer_text,
+    )
+    answer_text = re.sub(
+        r"(?im)[ \t]*Article URL:[ \t]*(?:https?://\S+)?", "", answer_text
+    )
+    answer_text = re.sub(
+        r"https://support\.optisigns\.com/hc/en-us/articles/\S+", "", answer_text
+    )
+    answer_text = re.sub(r"(?im)^\s*Sources:\s*$", "", answer_text).strip()
+    answer_text = re.sub(r"\n[ \t]*\n(?:[ \t]*\n)+", "\n\n", answer_text)
+    if not answer_text:
+        answer_text = INSUFFICIENT_EVIDENCE
+    answer_text += "\n\nSources:\n" + "\n".join(
+        f"- Article URL: {url}" for url in citations
+    )
     return answer_text
 
 
@@ -243,23 +282,46 @@ def sync(paths: list[Path], api_key: str) -> dict[str, int]:
         client.close()
 
 
-def ask(question: str, api_key: str) -> str:
+def ask(
+    question: str, api_key: str, history: list[dict[str, str]] | None = None
+) -> str:
     """Answer a question with Gemini File Search and return its cited sources."""
     if not api_key:
         raise ValueError("A Gemini API key is required.")
     client = _client(api_key)
     try:
         store = _get_store(client)
+        input_steps = [
+            {
+                "type": "model_output" if turn["role"] == "assistant" else "user_input",
+                "content": [{"type": "text", "text": turn["content"]}],
+            }
+            for turn in history or []
+        ]
+        input_steps.append(
+            {"type": "user_input", "content": [{"type": "text", "text": question}]}
+        )
+        query = question.casefold()
+        source_name = None
+        if re.search(r"\byoutube\b", query) and re.search(r"\bplaylist\b", query):
+            source_name = CANONICAL_ARTICLES["youtube_playlist"]
+        elif re.search(r"\byoutube\b", query):
+            source_name = CANONICAL_ARTICLES["youtube"]
+        elif re.search(r"\bplaylist\b", query):
+            source_name = CANONICAL_ARTICLES["playlist"]
+        elif re.search(r"\b(getting started|first screen)\b", query):
+            source_name = CANONICAL_ARTICLES["getting_started"]
+        file_search = {
+            "type": "file_search",
+            "file_search_store_names": [store.name],
+        }
+        if source_name:
+            file_search["metadata_filter"] = f'{SOURCE_METADATA_KEY}="{source_name}"'
         interaction = client.interactions.create(
             model=os.getenv("GEMINI_MODEL", MODEL),
-            input=question,
+            input=input_steps,
             system_instruction=SYSTEM_PROMPT,
-            tools=[
-                {
-                    "type": "file_search",
-                    "file_search_store_names": [store.name],
-                }
-            ],
+            tools=[file_search],
         )
         return _format_answer(interaction)
     finally:

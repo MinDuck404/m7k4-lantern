@@ -226,22 +226,20 @@ class SyncTests(unittest.TestCase):
 
 class AskTests(unittest.TestCase):
     def test_uses_file_search_prompt_and_up_to_three_article_citations(self):
-        urls = [
-            "https://support.example/one",
-            "https://support.example/two",
-            "https://support.example/three",
-            "https://support.example/four",
-        ]
+        urls = [f"https://support.optisigns.com/hc/en-us/articles/{i}" for i in range(1, 5)]
         content = [
             SimpleNamespace(
                 type="text",
-                text="Here is the answer.",
+                text=f"Here is the answer. [Read more]({urls[0]})",
                 annotations=[
                     SimpleNamespace(
                         type="file_citation",
-                        custom_metadata={assistant.ARTICLE_URL_METADATA_KEY: url},
+                        custom_metadata={
+                            assistant.ARTICLE_URL_METADATA_KEY: url,
+                            assistant.SOURCE_METADATA_KEY: f"article-{index}.md",
+                        },
                     )
-                    for url in urls
+                    for index, url in enumerate(urls, 1)
                 ],
             )
         ]
@@ -251,7 +249,7 @@ class AskTests(unittest.TestCase):
         )
 
         with patch.object(assistant, "_client", return_value=client):
-            answer = assistant.ask("How do I add a YouTube video?", "mock-key")
+            answer = assistant.ask("What support topics are available?", "mock-key")
 
         self.assertEqual(
             assistant.SYSTEM_PROMPT,
@@ -262,7 +260,10 @@ class AskTests(unittest.TestCase):
 • Max 5 bullet points; else link to the doc.
 • Cite up to 3 "Article URL:" lines per reply.""",
         )
-        self.assertEqual(client.interaction_args["input"], "How do I add a YouTube video?")
+        self.assertEqual(
+            client.interaction_args["input"][-1]["content"][0]["text"],
+            "What support topics are available?",
+        )
         self.assertEqual(client.interaction_args["system_instruction"], assistant.SYSTEM_PROMPT)
         self.assertEqual(
             client.interaction_args["tools"],
@@ -270,8 +271,204 @@ class AskTests(unittest.TestCase):
         )
         self.assertEqual(answer.count("https://"), 3)
         self.assertIn("Here is the answer.", answer)
-        self.assertIn("- Article URL: https://support.example/one", answer)
+        self.assertIn(f"- Article URL: {urls[0]}", answer)
+        self.assertEqual(answer.count(urls[0]), 1)
         self.assertTrue(client.closed)
+
+    def test_history_is_mapped_to_interaction_steps(self):
+        client = FakeClient()
+        client.interaction = SimpleNamespace(steps=[])
+
+        with patch.object(assistant, "_client", return_value=client):
+            assistant.ask(
+                "Follow-up",
+                "mock-key",
+                history=[
+                    {"role": "user", "content": "Hi"},
+                    {"role": "assistant", "content": "Hello"},
+                ],
+            )
+
+        self.assertEqual(
+            client.interaction_args["input"],
+            [
+                {"type": "user_input", "content": [{"type": "text", "text": "Hi"}]},
+                {"type": "model_output", "content": [{"type": "text", "text": "Hello"}]},
+                {"type": "user_input", "content": [{"type": "text", "text": "Follow-up"}]},
+            ],
+        )
+
+    def test_getting_started_topic_uses_its_canonical_article(self):
+        client = FakeClient()
+        client.interaction = SimpleNamespace(steps=[])
+
+        with patch.object(assistant, "_client", return_value=client):
+            assistant.ask("How do I get started on my first screen?", "mock-key")
+
+        self.assertEqual(
+            client.interaction_args["tools"][0]["metadata_filter"],
+            'source_name="article-18823504383891.md"',
+        )
+
+    def test_youtube_video_topic_uses_basic_video_article(self):
+        client = FakeClient()
+        client.interaction = SimpleNamespace(steps=[])
+
+        with patch.object(assistant, "_client", return_value=client):
+            assistant.ask("How do I add a YouTube video?", "mock-key")
+
+        self.assertEqual(
+            client.interaction_args["tools"][0]["metadata_filter"],
+            'source_name="article-360051014713.md"',
+        )
+
+    def test_youtube_playlist_topic_does_not_use_basic_video_article(self):
+        client = FakeClient()
+        client.interaction = SimpleNamespace(steps=[])
+
+        with patch.object(assistant, "_client", return_value=client):
+            assistant.ask("How do I add a YouTube playlist?", "mock-key")
+
+        self.assertEqual(
+            client.interaction_args["tools"][0]["metadata_filter"],
+            'source_name="article-360059386254.md"',
+        )
+
+    def test_generic_playlist_topic_uses_playlist_article(self):
+        client = FakeClient()
+        client.interaction = SimpleNamespace(steps=[])
+
+        with patch.object(assistant, "_client", return_value=client):
+            assistant.ask("How do I create a playlist?", "mock-key")
+
+        self.assertEqual(
+            client.interaction_args["tools"][0]["metadata_filter"],
+            'source_name="article-4414558295955.md"',
+        )
+
+    def test_uncited_answer_returns_insufficient_evidence(self):
+        client = FakeClient()
+        client.interaction = SimpleNamespace(
+            steps=[
+                SimpleNamespace(
+                    type="model_output",
+                    content=[SimpleNamespace(type="text", text="Unsupported answer.", annotations=[])],
+                )
+            ]
+        )
+
+        with patch.object(assistant, "_client", return_value=client):
+            answer = assistant.ask("Question without a source", "mock-key")
+
+        self.assertEqual(answer, assistant.INSUFFICIENT_EVIDENCE)
+
+    def test_repeated_inline_article_url_markers_are_removed(self):
+        url = "https://support.optisigns.com/hc/en-us/articles/360051014713-youtube"
+        client = FakeClient()
+        client.interaction = SimpleNamespace(
+            steps=[
+                SimpleNamespace(
+                    type="model_output",
+                    content=[
+                        SimpleNamespace(
+                            type="text",
+                            text=(
+                                "Use this.\nArticle URL: "
+                                f"{url}\nArticle URL: {url}\n"
+                            ),
+                            annotations=[
+                                SimpleNamespace(
+                                    type="file_citation",
+                                    custom_metadata={
+                                        assistant.ARTICLE_URL_METADATA_KEY: url,
+                                        assistant.SOURCE_METADATA_KEY: "article-360051014713.md",
+                                    },
+                                )
+                            ],
+                        )
+                    ],
+                )
+            ]
+        )
+
+        with patch.object(assistant, "_client", return_value=client):
+            answer = assistant.ask("How do I add a YouTube video?", "mock-key")
+
+        self.assertEqual(answer.count("Article URL:"), 1)
+        self.assertEqual(answer.count(url), 1)
+
+    def test_bare_inline_article_url_marker_is_removed_without_losing_answer(self):
+        url = "https://support.optisigns.com/hc/en-us/articles/360051014713-youtube"
+        client = FakeClient()
+        client.interaction = SimpleNamespace(
+            steps=[
+                SimpleNamespace(
+                    type="model_output",
+                    content=[
+                        SimpleNamespace(
+                            type="text",
+                            text=f"Use YouTube.\nArticle URL: {url}",
+                            annotations=[
+                                SimpleNamespace(
+                                    type="file_citation",
+                                    custom_metadata={
+                                        assistant.ARTICLE_URL_METADATA_KEY: url,
+                                        assistant.SOURCE_METADATA_KEY: "article-360051014713.md",
+                                    },
+                                )
+                            ],
+                        )
+                    ],
+                )
+            ]
+        )
+
+        with patch.object(assistant, "_client", return_value=client):
+            answer = assistant.ask("How do I add a YouTube video?", "mock-key")
+
+        self.assertTrue(answer.startswith("Use YouTube."))
+        self.assertEqual(answer.count("Article URL:"), 1)
+        self.assertEqual(answer.count(url), 1)
+
+    def test_unverified_citation_is_rejected(self):
+        client = FakeClient()
+        client.interaction = SimpleNamespace(
+            steps=[
+                SimpleNamespace(
+                    type="model_output",
+                    content=[
+                        SimpleNamespace(
+                            type="text",
+                            text="Unsupported answer.",
+                            annotations=[
+                                SimpleNamespace(
+                                    type="file_citation",
+                                    custom_metadata={
+                                        assistant.ARTICLE_URL_METADATA_KEY: "https://example.com/article",
+                                        assistant.SOURCE_METADATA_KEY: "article-1.md",
+                                    },
+                                )
+                            ],
+                        )
+                    ],
+                )
+            ]
+        )
+
+        with patch.object(assistant, "_client", return_value=client):
+            answer = assistant.ask("Question without a source", "mock-key")
+
+        self.assertEqual(answer, assistant.INSUFFICIENT_EVIDENCE)
+
+    def test_upload_polling_times_out_after_fixed_attempts(self):
+        client = FakeClient()
+        with patch.object(assistant, "MAX_UPLOAD_POLL_ATTEMPTS", 2):
+            with patch.object(client.operations, "get", return_value=SimpleNamespace(done=False)):
+                with patch.object(assistant.time, "sleep") as sleep:
+                    with self.assertRaisesRegex(RuntimeError, "did not finish"):
+                        assistant._wait_for_upload(client, SimpleNamespace(done=False))
+
+        self.assertEqual(sleep.call_count, 2)
 
     def test_main_accepts_either_key_environment_variable_without_printing_it(self):
         client = FakeClient()
@@ -284,7 +481,7 @@ class AskTests(unittest.TestCase):
 
         self.assertEqual(status, 0)
         self.assertNotIn("mock-secret", output.getvalue())
-        self.assertEqual(client.interaction_args["input"], "A question")
+        self.assertEqual(client.interaction_args["input"][-1]["content"][0]["text"], "A question")
 
     def test_main_requires_a_key(self):
         output = io.StringIO()
