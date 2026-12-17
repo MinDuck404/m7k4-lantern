@@ -32,6 +32,7 @@ SYSTEM_PROMPT = """You are OptiBot, the customer-support bot for OptiSigns.com.
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 logging.getLogger("google_genai").setLevel(logging.WARNING)
 logging.getLogger("google.genai").setLevel(logging.WARNING)
+logging.getLogger("httpx").setLevel(logging.WARNING)
 logger = logging.getLogger(__name__)
 
 
@@ -246,7 +247,7 @@ def ask(question: str, api_key: str) -> str:
         )
         if citations:
             answer_text += "\n\nSources:\n" + "\n".join(
-                f"- {url}" for url in citations
+                f"- Article URL: {url}" for url in citations
             )
         return answer_text
     finally:

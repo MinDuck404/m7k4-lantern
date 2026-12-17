@@ -270,6 +270,7 @@ class AskTests(unittest.TestCase):
         )
         self.assertEqual(answer.count("https://"), 3)
         self.assertIn("Here is the answer.", answer)
+        self.assertIn("- Article URL: https://support.example/one", answer)
         self.assertTrue(client.closed)
 
     def test_main_accepts_either_key_environment_variable_without_printing_it(self):
