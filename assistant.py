@@ -106,6 +106,70 @@ def _article_url(content: bytes) -> str | None:
     return match.group(1).decode("utf-8") if match else None
 
 
+def _delete_document(client: Any, document: Any) -> None:
+    client.file_search_stores.documents.delete(
+        name=document.name, config={"force": True}
+    )
+
+
+def _upload_article(
+    client: Any, store: Any, path: Path, content: bytes, digest: str
+) -> Any:
+    metadata = [
+        {"key": HASH_METADATA_KEY, "string_value": digest},
+        {"key": SOURCE_METADATA_KEY, "string_value": path.name},
+    ]
+    article_url = _article_url(content)
+    if article_url:
+        metadata.append(
+            {"key": ARTICLE_URL_METADATA_KEY, "string_value": article_url}
+        )
+
+    operation = client.file_search_stores.upload_to_file_search_store(
+        file_search_store_name=store.name,
+        file=BytesIO(content),
+        config={
+            "display_name": path.name,
+            "mime_type": "text/markdown",
+            "custom_metadata": metadata,
+            "chunking_config": {
+                "white_space_config": {
+                    "max_tokens_per_chunk": MAX_TOKENS_PER_CHUNK,
+                    "max_overlap_tokens": MAX_OVERLAP_TOKENS,
+                }
+            },
+        },
+    )
+    return _wait_for_upload(client, operation)
+
+
+def _format_answer(interaction: Any) -> str:
+    answer: list[str] = []
+    citations: list[str] = []
+    for step in _value(interaction, "steps", []) or []:
+        if _value(step, "type") != "model_output":
+            continue
+        for block in _value(step, "content", []) or []:
+            if _value(block, "type") == "text" and _value(block, "text"):
+                answer.append(_value(block, "text"))
+            for annotation in _value(block, "annotations", []) or []:
+                if _value(annotation, "type") != "file_citation":
+                    continue
+                metadata = _value(annotation, "custom_metadata", {}) or {}
+                url = metadata.get(ARTICLE_URL_METADATA_KEY)
+                if url and url not in citations and len(citations) < 3:
+                    citations.append(url)
+
+    answer_text = "\n".join(answer).strip() or _value(
+        interaction, "output_text", ""
+    )
+    if citations:
+        answer_text += "\n\nSources:\n" + "\n".join(
+            f"- Article URL: {url}" for url in citations
+        )
+    return answer_text
+
+
 def sync(paths: list[Path], api_key: str) -> dict[str, int]:
     """Upload changed Markdown articles and remove replaced remote documents."""
     if not api_key:
@@ -153,44 +217,15 @@ def sync(paths: list[Path], api_key: str) -> dict[str, int]:
                 keep = matching[0]
                 for duplicate in previous:
                     if duplicate is not keep:
-                        client.file_search_stores.documents.delete(
-                            name=duplicate.name, config={"force": True}
-                        )
+                        _delete_document(client, duplicate)
                 continue
 
-            metadata = [
-                {"key": HASH_METADATA_KEY, "string_value": digest},
-                {"key": SOURCE_METADATA_KEY, "string_value": path.name},
-            ]
-            article_url = _article_url(content)
-            if article_url:
-                metadata.append(
-                    {"key": ARTICLE_URL_METADATA_KEY, "string_value": article_url}
-                )
-
-            operation = client.file_search_stores.upload_to_file_search_store(
-                file_search_store_name=store.name,
-                file=BytesIO(content),
-                config={
-                    "display_name": path.name,
-                    "mime_type": "text/markdown",
-                    "custom_metadata": metadata,
-                    "chunking_config": {
-                        "white_space_config": {
-                            "max_tokens_per_chunk": MAX_TOKENS_PER_CHUNK,
-                            "max_overlap_tokens": MAX_OVERLAP_TOKENS,
-                        }
-                    },
-                },
-            )
-            response = _wait_for_upload(client, operation)
+            response = _upload_article(client, store, path, content, digest)
             result["chunks"] += _estimated_chunks(content)
 
             for document in previous:
                 if document.name != _value(response, "document_name"):
-                    client.file_search_stores.documents.delete(
-                        name=document.name, config={"force": True}
-                    )
+                    _delete_document(client, document)
 
             result["updated" if previous else "added"] += 1
 
@@ -226,30 +261,7 @@ def ask(question: str, api_key: str) -> str:
                 }
             ],
         )
-        answer: list[str] = []
-        citations: list[str] = []
-        for step in _value(interaction, "steps", []) or []:
-            if _value(step, "type") != "model_output":
-                continue
-            for block in _value(step, "content", []) or []:
-                if _value(block, "type") == "text" and _value(block, "text"):
-                    answer.append(_value(block, "text"))
-                for annotation in _value(block, "annotations", []) or []:
-                    if _value(annotation, "type") != "file_citation":
-                        continue
-                    metadata = _value(annotation, "custom_metadata", {}) or {}
-                    url = metadata.get(ARTICLE_URL_METADATA_KEY)
-                    if url and url not in citations and len(citations) < 3:
-                        citations.append(url)
-
-        answer_text = "\n".join(answer).strip() or _value(
-            interaction, "output_text", ""
-        )
-        if citations:
-            answer_text += "\n\nSources:\n" + "\n".join(
-                f"- Article URL: {url}" for url in citations
-            )
-        return answer_text
+        return _format_answer(interaction)
     finally:
         client.close()
 
