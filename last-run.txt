@@ -1,0 +1,38 @@
+Local Docker verification | Gemini File Search | 2026-12-17
+
+Isolated demo store, captured via assistant.sync and assistant.ask.
+Chunk counts are estimates. The second upload includes the YouTube article.
+
+article_count=31
+youtube_article=article-360051014713.md
+initial_youtube={"added": 1, "chunks": 10, "skipped": 0, "updated": 0}
+initial_corpus={"added": 30, "chunks": 395, "skipped": 1, "updated": 0}
+gemini_active_documents=31
+question=How do I add a YouTube video?
+answer_start
+To add a YouTube video to your digital signs:
+
+* Go to **Files/Assets** > **Apps** in the OptiSigns portal.
+* Search for and select the **YouTube** app.
+* Enter a name for your asset and paste the public or unlisted YouTube video (or Short) link into the **URL** field.
+* Optionally configure display or playback options (such as choosing a specific segment to play).
+* Click **Save** to add the asset to your **Files/Assets**, and then deploy it to your screen or playlist.
+
+For more details, check out the [How to Use YouTube with OptiSigns](https://support.optisigns.com/hc/en-us/articles/360051014713-How-to-Use-YouTube-with-OptiSigns) guide.
+
+Sources:
+- Article URL: https://support.optisigns.com/hc/en-us/articles/360051014713-How-to-Use-YouTube-with-OptiSigns
+answer_end
+rerun={"added": 0, "chunks": 0, "skipped": 31, "updated": 0}
+exit_code=0
+
+Repository image, commit 0803cd4 | default store
+$ docker run --rm -e GEMINI_API_KEY main.py
+{"added": 0, "chunks": 0, "skipped": 31, "updated": 0}
+exit_code=0
+
+$ docker run --rm main.py python -m unittest discover (summary)
+----------------------------------------------------------------------
+Ran 17 tests in 0.078s
+
+OK
