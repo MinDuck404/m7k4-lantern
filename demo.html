@@ -1,114 +1,260 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>OptiBot · Guided demo</title>
+<title>OptiBot · Screens</title>
+<link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}
-:root{font-family:Manrope,"Segoe UI",sans-serif;color:#131c36;--blue:#3456ee}
-body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 0 100%,#aeceff,transparent 56%),radial-gradient(ellipse at 95% 0,#c7caff,transparent 57%),#f5f8ff}
-button,a{font:inherit;cursor:pointer;color:inherit}
-button{border:0;background:none;padding:0}
-button:focus-visible,a:focus-visible{outline:4px solid #d16400;outline-offset:5px}
-header,footer,.row,.brand,.action,#source{display:flex;align-items:center;gap:14px}
-header,footer{justify-content:space-between}
-header{padding:26px 5vw}
-.brand{font-size:29px;font-weight:800;letter-spacing:-1.3px}
-.bot{display:inline-flex;align-items:center;justify-content:center;gap:.13em;width:1em;height:1em;border-radius:50% 50% 50% 18%;background:radial-gradient(circle at 23% 5%,#84bbff,#4166fe 49%,#2734cb 88%);box-shadow:inset 0 -0.04em .06em #12179133,0 .09em .2em #2039ec26;font-size:40px}
-.bot:before,.bot:after{content:"";background:white;width:.115em;height:.32em;border-radius:1em}
-header small,footer{font-size:16px;font-weight:600;color:#475579}
-main{width:min(92%,1150px);margin:auto;padding:2vh 0 6vh}
-#start{text-align:center;padding:10vh 0}
-#start .bot{font-size:108px}
-h1{font-size:clamp(36px,5vw,76px);line-height:1.12;letter-spacing:-.06em;margin:24px 0 40px}
-#ask{background:white;padding:15px 15px 15px 34px;width:min(100%,795px);border-radius:60px;justify-content:space-between;box-shadow:0 20px 60px #44559c24;font-size:clamp(18px,2vw,28px);font-weight:600;text-align:left;letter-spacing:-.03em}
-.action{background:var(--blue);color:white;padding:13px 24px;border-radius:32px;font-weight:700;font-size:18px}
-.action:hover,#ask:hover .action{background:#182fc3}
-#ask .action{width:60px;height:60px;font-size:34px;justify-content:center;flex:none}
-#chat{max-width:920px;margin:auto}
-.question{background:#233ddb;border-radius:28px 28px 6px 28px;color:white;width:fit-content;margin:0 0 22px auto;padding:16px 26px;font-size:23px;font-weight:600}
-article{border-radius:32px;background:white;padding:32px 42px;box-shadow:0 26px 80px #19348f17}
-h2{font-size:clamp(24px,2.2vw,36px);line-height:1.22;margin:0;letter-spacing:-.04em}
-ol{list-style:none;padding:0;counter-reset:step;margin:20px 0}
-li{position:relative;counter-increment:step;padding:6px 0 6px 46px;font-size:20px;line-height:1.48}
-li:before{content:counter(step);position:absolute;left:0;top:8px;color:#2244de;background:#edf2ff;border-radius:50%;width:28px;line-height:28px;text-align:center;font-size:16px;font-weight:bold}
-#source{background:#edf3ff;color:#173dc5;width:100%;text-align:left;padding:18px 21px;border-radius:18px;font-size:20px;font-weight:bold}
-#source small{display:block;color:#475579;font-weight:600;margin-bottom:3px;font-size:15px}
-#source:hover{background:#dbe7ff}
-#source span:last-child{margin-left:auto;font-size:26px}
-#guide{padding:36px 44px}
-#guide a{color:#234ad9;text-decoration:none;font-weight:bold}
-#guide h2{margin:14px 0 28px}
-#step{display:grid;grid-template-columns:34% 1fr;align-items:center;gap:32px;min-height:420px}
-#step b{color:#284bea;letter-spacing:.1em}
-h3{font-size:37px;line-height:1.17;letter-spacing:-.045em;margin:18px 0}
-#step p{font-size:21px;line-height:1.55;color:#465677}
-#shot{width:100%;max-height:420px;object-fit:contain}
-footer{margin-top:22px}
-[hidden]{display:none!important}
-@media(max-width:760px){
-header{padding:18px 4vw}.brand{font-size:22px}header small{font-size:13px}
-#step{grid-template-columns:1fr;gap:5px}#guide,article{padding:22px}
-li,#source,.question,#step p{font-size:17px}#ask{padding-left:20px}
-#ask .action{width:46px;height:46px}h3{font-size:28px}#step{min-height:0}
-}
+:root{font:16px/1.45 "Segoe UI",Arial,sans-serif;color:#303b4c;--teal:#12ae94;--soft:#f5f7fb;--muted:#647082}
+body{margin:0;background:var(--soft);height:100dvh;display:flex;flex-direction:column}
+h1,h2,h3,p{margin:0}button,a,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+button:hover{background:#e9f3f3}button:disabled{cursor:default;opacity:.52}
+:focus-visible{outline:3px solid #0c827b;outline-offset:2px}
+a{color:#00796b;text-underline-offset:3px;overflow-wrap:anywhere}
+svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.row,nav,header,footer,.icon,.primary,.bot{display:flex;align-items:center;gap:10px}
+nav{height:64px;flex:none;padding:0 24px;gap:26px;font-weight:600;color:var(--muted)}
+nav a{text-decoration:none;color:inherit}nav a:hover{color:#00796b}
+nav strong{border-bottom:3px solid var(--teal);color:#263546}
+nav .cloud{color:#00aa83;width:40px;height:36px}
+nav small{margin-left:auto;font-weight:400}
+main{display:flex;flex:1;min-height:0;padding:0 10px 10px;gap:10px}
+section,aside{border-radius:15px;background:white;overflow:auto}
+section{flex:1;padding:24px 3%;text-align:center}
+section header{justify-content:space-between;font-size:18px;font-weight:600}
+.primary{background:var(--teal);color:white;justify-content:center;padding:11px 20px;border-radius:7px;font-weight:600}
+.primary:enabled:hover{background:#088771}
+h1{font-size:clamp(26px,2.3vw,40px);margin:6vh 0 5vh;letter-spacing:-.025em;font-weight:600}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:4%;max-width:1250px;margin:auto;text-align:left}
+.step{text-align:left;align-self:start;border-radius:12px;padding-bottom:12px;min-width:0}
+.step:hover{background:white;color:#047b6b}.step:hover .picture{box-shadow:0 0 0 2px var(--teal)}
+.step>span{display:block;color:#667386;margin-top:8px}
+.picture{position:relative;aspect-ratio:1.58;background:var(--soft);border:1px solid #e5ebf2;border-radius:14px;box-shadow:0 2px 4px #182d4014;display:flex;align-items:center;margin-bottom:18px;container-type:inline-size}
+.screen{background:linear-gradient(140deg,#80878f,#393b43);color:white;border-radius:2cqw;border:1.15cqw solid #383c42;width:67%;aspect-ratio:1.66;margin:-8% 0 0 10%;display:grid;align-content:center;justify-items:center;box-shadow:0 4cqw 6cqw #20273738;font-size:7cqw}
+.screen svg{width:10cqw;height:10cqw}.bar{height:1.5cqw;background:#1dc7ae;width:52%;margin-top:4cqw;border-radius:1cqw}
+.popup{position:absolute;right:5%;bottom:7%;background:white;border-radius:2.5cqw;box-shadow:0 2cqw 7cqw #14203240;font-size:3.7cqw;color:#263546;width:48%;padding:4%;line-height:1.4}
+.popup em{display:block;border:1px solid #14c4a0;border-radius:1.5cqw;padding:1cqw 2cqw;margin:2cqw 0;font-style:normal}
+.popup b{float:right;color:white;background:var(--teal);border-radius:1.5cqw;padding:1cqw 3cqw}
+.download .popup{width:23%;background:var(--teal);color:white;display:grid;place-items:center;border-radius:4cqw}
+.download .popup svg{width:16cqw;height:16cqw}
+.pair .screen{justify-items:left;padding:5%;color:#72e4cb;font-weight:600;align-content:start}
+.pair small{font-size:3cqw;color:white;margin-bottom:2cqw}
+.video .screen{background:linear-gradient(150deg,#003d6b,#25879d);position:relative;overflow:hidden}
+.video .screen:before{content:"";position:absolute;inset:0;background:linear-gradient(35deg,#0f4b76 45%,transparent 45%),linear-gradient(-35deg,#91cdc2 44%,transparent 44%)}
+.video .screen svg{position:relative;fill:white}
+.step strong{display:flex;align-items:center;gap:9px;font-size:17px;font-weight:600}
+.step i{background:var(--soft);font:600 14px/28px "Segoe UI";text-align:center;min-width:28px;border-radius:50%}
+#setup{margin:7vh auto 12px;width:min(365px,100%);font-size:18px;padding:15px;box-shadow:0 3px 8px #00453623}
+section>small{color:var(--muted)}
+aside{width:clamp(410px,30vw,515px);display:flex;flex-direction:column;overflow:hidden}
+aside header{padding:14px 16px;border-bottom:1px solid #e6e7eb;box-shadow:0 2px 4px #1322350a;gap:5px}
+h2{font-weight:600;font-size:21px;margin-right:auto}
+.bot{width:34px;height:34px;background:linear-gradient(160deg,#00c67c,#11cadd);border-radius:50%;justify-content:center;color:white;margin-right:4px}
+.icon{width:36px;height:36px;border-radius:7px;justify-content:center}
+details{background:var(--soft);margin:12px 14px 4px;border-radius:12px;padding:10px 14px;font-size:14px}
+summary{cursor:pointer;font-weight:600}summary svg{color:var(--teal);vertical-align:middle;margin:0 8px}
+details p{padding:4px 0 0 28px;font-size:13px;color:#657184}
+#log{flex:1;min-height:0;overflow-y:auto;padding:16px 24px 22px;scrollbar-width:thin;overflow-wrap:anywhere}
+#log p{margin:7px 0}#log ol,#log ul{margin:7px 0;padding-left:21px}
+#log li{margin:4px 0}
+#log .user{background:#e6f8f4;color:#23403f;margin:22px 0 16px auto;border-radius:16px 16px 3px 16px;width:fit-content;max-width:90%;padding:12px 16px;white-space:pre-wrap}
+#log button{border:1px solid #d5e4e3;border-radius:16px;text-align:left;padding:9px 14px;margin:6px 0;color:#087969;font-size:15px;display:block}
+#log time{font-size:12px;color:var(--muted);display:block;margin-top:10px}
+#log .source{display:block;margin-top:12px;font-size:14px;border-top:1px solid #eee;padding-top:9px}
+#log .error{color:#a0291d}
+form{border:1px solid #e0e5eb;margin:12px 14px 14px;padding:12px;border-radius:16px;box-shadow:0 3px 7px #1928420e}
+form:focus-within{border-color:#29af99}
+textarea{display:block;width:100%;height:46px;resize:none;border:none;outline:none!important}
+footer{justify-content:space-between}footer small{color:var(--muted);font-size:12px}
+#send{padding:0;width:40px;height:40px}
+body.wide section,body.closed aside,body:not(.closed) #launch{display:none}
+body.wide aside{width:min(940px,100%);margin:auto}
+#launch{position:fixed;bottom:22px;right:22px;box-shadow:0 6px 22px #1233;border-radius:28px}
+@media(max-width:1100px){.steps{grid-template-columns:1fr;gap:12px}.picture{width:145px;float:left;margin:0 16px 6px 0}.step{display:flow-root}h1{margin:24px 0}#setup{margin-top:20px}}
+@media(max-width:800px){body:not(.closed) section, nav a, #expand{display:none}aside{width:100%}nav{height:48px;padding:0 14px;gap:12px}main{padding:0 5px 5px}aside header{padding:9px 12px}details{margin-top:6px}#log{padding:10px 16px}form{margin:8px}section{padding:18px}.picture{width:110px}section header{font-size:15px}.step strong{font-size:16px}details p{padding-left:0}}
 </style>
-<header><div class="brand"><span class="bot"></span>OptiBot</div><small>Guided demo &nbsp; / &nbsp; Saved Gemini response</small></header>
+<body>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true">
+<symbol id="cloud" viewBox="0 0 40 34"><path d="M12 28H8a7 7 0 0 1-1-14A12 12 0 0 1 30 10a9 9 0 0 1 2 18h-4"/><rect x="11" y="12" width="18" height="13" rx="2"/><path d="M20 25v5m-5 0h10m-5-15v4m-3-2a3.5 3.5 0 1 0 6 0"/></symbol>
+<symbol id="robot" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="13" rx="3"/><path d="M12 7V3H9m0 9v3m6-3v3M2 12v4m20-4v4"/></symbol>
+<symbol id="plane" viewBox="0 0 24 24"><path d="m3 3 18 9-18 9 3-9zM6 12h15"/></symbol>
+</svg>
+<nav><svg class="cloud"><use href="#cloud"/></svg><strong>Screens</strong>
+<a href="https://support.optisigns.com/" target="_blank" rel="noopener">Help Center ↗</a><small>OptiBot Mini-Clone</small></nav>
 <main>
-<section id="start">
-<span class="bot"></span>
-<h1>What can I help with?</h1>
-<button id="ask" class="row"><span>How do I add a YouTube video?</span><span class="action" aria-hidden="true">↑</span></button>
-</section>
-<section id="chat" hidden>
-<div class="question">How do I add a YouTube video?</div>
-<article>
-<div class="row"><span class="bot"></span><h2 tabindex="-1">To add a YouTube video to your digital signs:</h2></div>
-<ol>
-<li>Go to <strong>Files/Assets</strong> &gt; <strong>Apps</strong> in the OptiSigns portal.</li>
-<li>Search for and select the <strong>YouTube</strong> app.</li>
-<li>Enter a name for your asset and paste the public or unlisted YouTube video (or Short) link into the <strong>URL</strong> field.</li>
-<li>Optionally configure display or playback options (such as choosing a specific segment to play).</li>
-<li>Click <strong>Save</strong> to add the asset to your <strong>Files/Assets</strong>, and then deploy it to your screen or playlist.</li>
-</ol>
-<button id="source"><span><small>Source · support.optisigns.com</small>How to Use YouTube with OptiSigns</span><span aria-hidden="true">→</span></button>
-</article>
-</section>
-<article id="guide" hidden>
-<a href="https://support.optisigns.com/hc/en-us/articles/360051014713-How-to-Use-YouTube-with-OptiSigns" target="_blank" rel="noopener">OptiSigns Help Center ↗</a>
-<h2 tabindex="-1">How to Use YouTube with OptiSigns</h2>
-<div id="step" aria-live="polite">
-<div><b></b><h3></h3><p></p></div>
-<img id="shot" referrerpolicy="no-referrer" alt="">
+<section>
+<header>Home<a href="https://support.optisigns.com/hc/en-us/articles/18823504383891" target="_blank" rel="noopener">Getting started ↗</a></header>
+<h1>Setting up a screen is easy</h1>
+<div class="steps">
+<button class="step download" data-ask="How do I install the OptiSigns player on my display?">
+<div class="picture" aria-hidden="true"><div class="screen"><svg viewBox="0 0 24 24"><path d="M12 3v13m-6-6 6 6 6-6M4 21h16"/></svg><div class="bar"></div></div><div class="popup"><svg><use href="#cloud"/></svg></div></div>
+<strong><i>1</i>Install the player</strong><span>Open the OptiSigns app on your device to see a pairing code.</span>
+</button>
+<button class="step pair" data-ask="How do I pair my first screen with OptiSigns?">
+<div class="picture" aria-hidden="true"><div class="screen"><small>Add screen with pairing code</small>ABCDEF</div><div class="popup">Pairing code<em>ABCDEF</em><b>Pair</b></div></div>
+<strong><i>2</i>Pair your screen</strong><span>Enter the code under Add Screen, then select Pair.</span>
+</button>
+<button class="step video" data-ask="How do I add a YouTube video?">
+<div class="picture" aria-hidden="true"><div class="screen"><svg viewBox="0 0 24 24"><path d="M6 3v18l14-9z"/></svg></div><div class="popup">Content<em>YouTube video</em><b>Save</b></div></div>
+<strong><i>3</i>Start showing content</strong><span>Choose a video or playlist and assign it to your screen.</span>
+</button>
 </div>
-<footer><button id="back">← Back to answer</button><button id="next" class="action">Next →</button></footer>
-</article>
+<button id="setup" class="primary" data-ask="I haven't connected a screen yet. Can you walk me through setting up and pairing my first screen?"><svg><use href="#robot"/></svg> Ask OptiBot about setup</button>
+<small>Select a step to ask for help. This demo cannot change your account.</small>
+</section>
+<aside aria-label="OptiBot">
+<header>
+<span class="bot"><svg><use href="#robot"/></svg></span><h2>OptiBot</h2>
+<button class="icon" id="reset" title="New chat" aria-label="New chat"><svg viewBox="0 0 24 24"><path d="M3 21 4 16a9 9 0 1 1 4 4zM8 11h8m-4-4v8"/></svg></button>
+<button class="icon" id="expand" title="Change view" aria-label="Change view" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg></button>
+<button class="icon" id="close" title="Minimize OptiBot" aria-label="Minimize OptiBot"><svg viewBox="0 0 24 24"><path d="m5 7 5 5-5 5m9-10 5 5-5 5"/></svg></button>
+</header>
+<details open><summary><svg viewBox="0 0 24 24"><path d="M3 15v-4a9 9 0 1 1 18 0v6c0 4-4 4-8 4"/><rect x="3" y="11" width="5" height="7" rx="2"/><rect x="16" y="11" width="5" height="7" rx="2"/></svg>Contact Support Team</summary>
+<p><a href="mailto:support@optisigns.com">support@optisigns.com</a> · Mon – Fri, 7 AM – 7 PM CDT</p></details>
+<div id="log" role="log" aria-label="Conversation"></div>
+<form><textarea maxlength="1500" aria-label="Ask OptiBot" placeholder="Ask me anything..." required></textarea>
+<footer><small>Gemini · OptiSigns Help Center</small><button id="send" class="primary" aria-label="Send" disabled><svg><use href="#plane"/></svg></button></footer></form>
+</aside>
+<button id="launch" class="primary"><svg><use href="#robot"/></svg> Ask OptiBot</button>
 </main>
 <script>
-const get = selector => document.querySelector(selector);
-const steps = [
-  ["Open Apps", "In the OptiSigns portal, choose Files/Assets, then select Apps.", "56994997158675"],
-  ["Choose YouTube", "For one video or Short, select the first app. The Playlist app plays a whole list instead.", "56995007312531"],
-  ["Paste your link", "Name the asset and add a public or unlisted video URL. Click Save, then assign it to your screen.", "56994997159315"]
-];
-let index = 0;
-function show(id) {
-  for (const panel of document.querySelectorAll("main > *")) panel.hidden = panel.id !== id;
-  get("#" + id + " h2, #" + id + " button").focus();
-  window.scrollTo(0, 0);
+const $ = selector => document.querySelector(selector);
+const log = $('#log'), field = $('textarea');
+let turns = [], pending;
+
+function element(parent, tag, text, style) {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  if (style) node.className = style;
+  parent.append(node);
+  return node;
 }
-function showStep(i) {
-  index = i;
-  const [title, text, attachment] = steps[i];
-  get("#step b").textContent = "STEP 0" + (i + 1) + " / 03";
-  get("#step h3").textContent = title;
-  get("#step p").textContent = text;
-  get("#shot").alt = "OptiSigns Help Center screenshot · " + title;
-  get("#shot").src = "https://support.optisigns.com/hc/article_attachments/" + attachment;
-  get("#next").textContent = i === steps.length - 1 ? "Restart ↺" : "Next →";
+
+function startChat() {
+  pending?.abort();
+  pending = null;
+  turns = [];
+  field.value = '';
+  log.replaceChildren();
+  element(log, 'strong', "Hi! I'm OptiBot.");
+  element(log, 'p', 'I can help with screen setup, apps and playlists. What would you like to do?');
+  for (const question of ['How do I pair my first screen?', 'How do I add a YouTube video?', 'How do I create a playlist?']) {
+    element(log, 'button', question).dataset.ask = question;
+  }
+  syncControls();
 }
-get("#ask").onclick = get("#back").onclick = () => show("chat");
-get("#source").onclick = () => { showStep(0); show("guide"); };
-get("#next").onclick = () => index === steps.length - 1 ? show("start") : showStep(index + 1);
+function syncControls() {
+  $('#send').disabled = !!pending || !field.value.trim();
+  document.querySelectorAll('[data-ask]').forEach(b => b.disabled = !!pending);
+}
+function openPanel() {
+  document.body.classList.remove('closed');
+  field.focus();
+}
+function renderAnswer(container, answer) {
+  // Use text nodes for generated content. Only Help Center articles become links.
+  const sources = new Map();
+  let list;
+  for (let line of answer.split('\n')) {
+    line = line.trim().replace(/\[([^\]]+)\]\((https:\/\/support\.optisigns\.com\/[^)\s]+)\)/g, '$1 $2');
+    line = line.replace(/https:\/\/support\.optisigns\.com\/hc\/(?:[\w-]+\/)?articles\/(\d+)(?:-[\w%-]+)?/gi, (url, id) => {
+      if (sources.size < 3 && !sources.has(id)) sources.set(id, url);
+      return '';
+    }).replace(/Article URL:\s*/gi, '').trim();
+    if (!line || /^(?:[-*#\s]|sources?:?|references?:?)*$/i.test(line)) continue;
+    const marker = line.match(/^(\d+[.)]|[•*-])\s+/);
+    let target;
+    if (marker) {
+      const tag = /^\d/.test(marker[1]) ? 'ol' : 'ul';
+      if (list?.localName !== tag) list = element(container, tag, '');
+      target = element(list, 'li', '');
+      line = line.slice(marker[0].length);
+    } else {
+      list = null;
+      target = element(container, 'p', '');
+    }
+    for (const part of line.split(/(\*\*[^*]+\*\*)/)) {
+      if (part.startsWith('**') && part.endsWith('**')) element(target, 'strong', part.slice(2, -2));
+      else target.append(part);
+    }
+  }
+  for (const url of sources.values()) {
+    const a = element(container, 'a', 'Article URL: ' + url, 'source');
+    a.href = url;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+  }
+  element(container, 'time', new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}));
+}
+
+async function ask(question) {
+  if (!question || pending) return;
+  openPanel();
+  const request = new AbortController();
+  pending = request;
+  field.value = '';
+  log.querySelectorAll('[data-ask]').forEach(node => node.remove());
+  element(log, 'p', question, 'user');
+  const reply = element(log, 'div', 'Searching the Help Center…');
+  syncControls();
+  log.scrollTop = log.scrollHeight;
+  const timeout = setTimeout(() => request.abort(), 120000);
+  try {
+    const response = await fetch('/ask', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({question, history: turns.slice(-8)}), signal: request.signal
+    });
+    const data = await response.json();
+    if (pending !== request) return;
+    if (!response.ok) throw new Error(data.error);
+    turns.push({role:'user', content:question}, {role:'assistant', content:data.answer.slice(0,4000)});
+    reply.replaceChildren();
+    renderAnswer(reply, data.answer);
+  } catch (error) {
+    if (pending !== request) return;
+    reply.className = 'error';
+    reply.textContent = request.signal.aborted ? 'Request timed out.' : 'Could not get an answer.';
+    element(reply, 'button', 'Try again').onclick = () => ask(question);
+  } finally {
+    clearTimeout(timeout);
+    if (pending === request) {
+      pending = null;
+      syncControls();
+      log.scrollTop = Math.min(reply.offsetTop - log.offsetTop, log.scrollHeight);
+    }
+  }
+}
+document.addEventListener('click', event => {
+  const button = event.target.closest('[data-ask]');
+  if (button) ask(button.dataset.ask);
+});
+$('#reset').onclick = () => { startChat(); field.focus(); };
+$('#expand').onclick = () => $('#expand').setAttribute('aria-pressed', document.body.classList.toggle('wide'));
+$('#close').onclick = () => {
+  document.body.classList.remove('wide');
+  $('#expand').setAttribute('aria-pressed', 'false');
+  document.body.classList.add('closed');
+  $('#launch').focus();
+};
+$('#launch').onclick = openPanel;
+field.oninput = syncControls;
+field.onkeydown = e => {
+  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+    e.preventDefault();
+    ask(field.value.trim());
+  }
+};
+$('form').onsubmit = e => { e.preventDefault(); ask(field.value.trim()); };
+startChat();
+if (location.protocol === 'file:') {
+  log.replaceChildren();
+  element(log, 'p', 'Start the local server, then open OptiBot at the link below.');
+  element(log, 'a', 'Open local OptiBot').href = 'http://127.0.0.1:8765/';
+  field.disabled = true;
+  document.querySelectorAll('[data-ask]').forEach(b => b.disabled = true);
+}
 </script>
+</body>
 </html>
