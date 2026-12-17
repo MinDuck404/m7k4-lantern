@@ -30,6 +30,6 @@ docker run --rm -p 127.0.0.1:8765:8765 -e API_KEY main.py python server.py
 
 ## Verify the pipeline
 
-- **Ingestion.** `scraper.py` converts 30+ English Zendesk articles to Markdown in `articles/`. Gemini splits uploads into 200-token chunks with 20-token overlap to preserve context. Chunk counts are estimates. Run the sync twice. With unchanged hashes, all files should be skipped.
-- **Deployment setup.** Push to a neutrally named GitHub repository. Add the Actions secret `API_KEY`. Run [Daily article sync](.github/workflows/daily.yml) manually under Actions, inspect the log and download the run artifact. The schedule is 02:00 UTC daily.
-- **Reviewer check.** Try OptiBot in a trial account. In [Google AI Studio](https://aistudio.google.com/), use the exact `SYSTEM_PROMPT` in [assistant.py](assistant.py) and the indexed store if available. Ask the YouTube question and capture the cited result. The included screenshot is a local replay. AI Studio verification and cloud deployment are pending.
+- **Ingestion.** `python scraper.py` saves 30 English Zendesk articles plus five core guides in `articles/`, deduplicated by ID. Gemini uses 200-token chunks with 20-token overlap to retain context. The logged chunk count is estimated. Repeat `python main.py` to verify unchanged hashes skip uploads.
+- **Deployment setup.** Push to a neutrally named GitHub repo. Under Settings → Secrets and variables → Actions, add `API_KEY`. Select Actions → [Daily article sync](.github/workflows/daily.yml) → Run workflow. Inspect the logs and download `daily-sync-summary`. The job runs daily at 02:00 UTC.
+- **Reviewer check.** Compare with OptiBot in a trial account. In [Google AI Studio](https://aistudio.google.com/), use the same project, the exact `SYSTEM_PROMPT` from [assistant.py](assistant.py) and the `m7k4-lantern` store if available. Ask the YouTube question and capture the cited answer. AI Studio and cloud runs are pending.
