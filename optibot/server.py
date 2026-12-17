@@ -9,6 +9,11 @@ from pathlib import Path
 from . import assistant
 
 ROOT = Path(__file__).resolve().parents[1]
+ASSETS = {
+    "/": ("index.html", "text/html"),
+    "/styles.css": ("styles.css", "text/css"),
+    "/app.js": ("app.js", "text/javascript"),
+}
 
 
 def saved_example():
@@ -53,13 +58,14 @@ class ChatHandler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
-        if self.path != "/":
+        if self.path not in ASSETS:
             return self.send_error(404)
-        page = (ROOT / "web/index.html").read_bytes()
-        if self.replay:
+        filename, media = ASSETS[self.path]
+        page = (ROOT / "web" / filename).read_bytes()
+        if self.replay and self.path == "/":
             sample = json.dumps(saved_example()).replace("<", r"\u003c")
             page = page.replace(b"const sample = null;", f"const sample = {sample};".encode())
-        self.reply(200, page, "text/html")
+        self.reply(200, page, media)
 
     def do_POST(self):
         if self.replay:

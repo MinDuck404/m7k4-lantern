@@ -41,6 +41,17 @@ class LocalChatTest(unittest.TestCase):
         self.assertEqual(self.send(payload, "http://" + host, host)[0], 200)
         ask.assert_called_once()
 
+    def test_only_browser_assets_are_public(self):
+        for path, status in [("/", 200), ("/styles.css", 200), ("/app.js", 200),
+                             ("/.env", 404), ("/../main.py", 404), ("/evidence/last-run.txt", 404)]:
+            with self.subTest(path=path):
+                client = HTTPConnection(*self.http.server_address, timeout=4)
+                self.addCleanup(client.close)
+                client.request("GET", path)
+                response = client.getresponse()
+                self.assertEqual(response.status, status)
+                self.assertTrue(response.read())
+
     @patch.object(ChatHandler, "replay", True)
     @patch("optibot.server.assistant.ask")
     def test_replay_serves_saved_source_and_blocks_api(self, ask):

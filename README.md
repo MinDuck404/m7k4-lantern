@@ -2,6 +2,8 @@
 
 Click the robot in the lower-right corner to open OptiBot. The popup answers from indexed Help Center articles and sends up to four previous exchanges for context. It cannot change your OptiSigns account.
 
+The [Python package](optibot/) handles scraping, search and chat. The [browser UI](web/), [tests](tests/) and [run evidence](evidence/) are separate. The MP4 is delivered separately from Git.
+
 ## Try it without a key
 
 With Python 3.12, run `python -m optibot.server --replay` and open [the local app](http://127.0.0.1:8765). Select the YouTube question. This read-only mode shows the [saved answer](evidence/answer.png) from an [earlier 31-document run](evidence/last-run.txt). Stop with Ctrl+C before switching to live chat.

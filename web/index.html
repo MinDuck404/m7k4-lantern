@@ -1,300 +1,148 @@
 <!doctype html>
 <html lang="en">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>OptiBot · Screens</title>
-<link rel="icon" href="data:,">
-<style>
-*{box-sizing:border-box}
-:root{font:16px/1.45 "Segoe UI",Arial,sans-serif;color:#303b4c;--teal:#12ae94;--soft:#f5f7fb;--muted:#647082}
-body{margin:0;background:var(--soft);height:100dvh;display:flex;flex-direction:column}
-h1,h2,h3,p{margin:0}button,a,textarea{font:inherit;color:inherit}
-button{cursor:pointer;background:none;border:0;padding:0}
-button:hover{background:#e9f3f3}button:disabled{cursor:default;opacity:.52}
-:focus-visible{outline:3px solid #0c827b;outline-offset:2px}
-a{color:#00796b;text-underline-offset:3px;overflow-wrap:anywhere}
-svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.row,nav,header,footer,.icon,.primary,.bot{display:flex;align-items:center;gap:10px}
-nav{height:64px;flex:none;padding:0 24px;gap:26px;font-weight:600;color:var(--muted)}
-nav a{text-decoration:none;color:inherit}nav a:hover{color:#00796b}
-nav strong{border-bottom:3px solid var(--teal);color:#263546}
-nav .cloud{color:#00aa83;width:40px;height:36px}
-nav small{margin-left:auto;font-weight:400}
-main{display:flex;flex:1;min-height:0;padding:0 10px 10px;gap:10px}
-section,aside{border-radius:15px;background:white;overflow:auto}
-section{flex:1;padding:24px 3%;text-align:center}
-section header{justify-content:space-between;font-size:18px;font-weight:600}
-.primary{background:var(--teal);color:white;justify-content:center;padding:11px 20px;border-radius:7px;font-weight:600}
-.primary:enabled:hover{background:#088771}
-h1{font-size:clamp(26px,2.3vw,40px);margin:6vh 0 5vh;letter-spacing:-.025em;font-weight:600}
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:4%;max-width:1250px;margin:auto;text-align:left}
-.step{text-align:left;align-self:start;border-radius:12px;padding-bottom:12px;min-width:0}
-.step:hover{background:white}.step:enabled:hover{color:#047b6b}.step:enabled:hover .picture{box-shadow:0 0 0 2px var(--teal)}
-.step>span{display:block;color:#667386;margin-top:8px}
-.picture{position:relative;aspect-ratio:1.58;background:var(--soft);border:1px solid #e5ebf2;border-radius:14px;box-shadow:0 2px 4px #182d4014;display:flex;align-items:center;margin-bottom:18px;container-type:inline-size}
-.screen{background:linear-gradient(140deg,#80878f,#393b43);color:white;border-radius:2cqw;border:1.15cqw solid #383c42;width:67%;aspect-ratio:1.66;margin:-8% 0 0 10%;display:grid;align-content:center;justify-items:center;box-shadow:0 4cqw 6cqw #20273738;font-size:7cqw}
-.screen svg{width:10cqw;height:10cqw}.bar{height:1.5cqw;background:#1dc7ae;width:52%;margin-top:4cqw;border-radius:1cqw}
-.popup{position:absolute;right:5%;bottom:7%;background:white;border-radius:2.5cqw;box-shadow:0 2cqw 7cqw #14203240;font-size:3.7cqw;color:#263546;width:48%;padding:4%;line-height:1.4}
-.popup em{display:block;border:1px solid #14c4a0;border-radius:1.5cqw;padding:1cqw 2cqw;margin:2cqw 0;font-style:normal}
-.popup b{float:right;color:white;background:var(--teal);border-radius:1.5cqw;padding:1cqw 3cqw}
-.download .popup{width:23%;background:var(--teal);color:white;display:grid;place-items:center;border-radius:4cqw}
-.download .popup svg{width:16cqw;height:16cqw}
-.pair .screen{justify-items:left;padding:5%;color:#72e4cb;font-weight:600;align-content:start}
-.pair small{font-size:3cqw;color:white;margin-bottom:2cqw}
-.video .screen{background:linear-gradient(150deg,#003d6b,#25879d);position:relative;overflow:hidden}
-.video .screen:before{content:"";position:absolute;inset:0;background:linear-gradient(35deg,#0f4b76 45%,transparent 45%),linear-gradient(-35deg,#91cdc2 44%,transparent 44%)}
-.video .screen svg{position:relative;fill:white}
-.step strong{display:flex;align-items:center;gap:9px;font-size:17px;font-weight:600}
-.step i{background:var(--soft);font:600 14px/28px "Segoe UI";text-align:center;min-width:28px;border-radius:50%}
-#setup{margin:7vh auto 12px;width:min(365px,100%);font-size:18px;padding:15px;box-shadow:0 3px 8px #00453623}
-section>small{color:var(--muted)}
-aside{width:clamp(410px,30vw,515px);display:flex;flex-direction:column;overflow:hidden}
-aside header{padding:14px 16px;border-bottom:1px solid #e6e7eb;box-shadow:0 2px 4px #1322350a;gap:5px}
-h2{font-weight:600;font-size:21px;margin-right:auto}
-.bot{width:34px;height:34px;background:linear-gradient(160deg,#00c67c,#11cadd);border-radius:50%;justify-content:center;color:white;margin-right:4px}
-.icon{width:36px;height:36px;border-radius:7px;justify-content:center}
-details{background:var(--soft);margin:12px 14px 4px;border-radius:12px;padding:10px 14px;font-size:14px}
-summary{cursor:pointer;font-weight:600}summary svg{color:var(--teal);vertical-align:middle;margin:0 8px}
-details p{padding:4px 0 0 28px;font-size:13px;color:#657184}
-#log{flex:1;min-height:0;overflow-y:auto;padding:16px 24px 22px;scrollbar-width:thin;overflow-wrap:anywhere}
-#log p{margin:7px 0}#log ol,#log ul{margin:7px 0;padding-left:21px}
-#log li{margin:4px 0}
-#log .user{background:#e6f8f4;color:#23403f;margin:22px 0 16px auto;border-radius:16px 16px 3px 16px;width:fit-content;max-width:90%;padding:12px 16px;white-space:pre-wrap}
-#log button{border:1px solid #d5e4e3;border-radius:16px;text-align:left;padding:9px 14px;margin:6px 0;color:#087969;font-size:15px;display:block}
-#log time{font-size:12px;color:var(--muted);display:block;margin-top:10px}
-#log .source{display:block;margin-top:12px;font-size:14px;border-top:1px solid #eee;padding-top:9px}
-#log .error{color:#a0291d}
-form{border:1px solid #e0e5eb;margin:12px 14px 14px;padding:12px;border-radius:16px;box-shadow:0 3px 7px #1928420e}
-form:focus-within{border-color:#29af99}
-textarea{display:block;width:100%;height:46px;resize:none;border:none;outline:none!important}
-footer{justify-content:space-between}footer small{color:var(--muted);font-size:12px}
-#send{padding:0;width:40px;height:40px}
-body.wide section,body.closed aside,body:not(.closed) #launch{display:none}
-body.wide aside{width:min(940px,100%);margin:auto}
-#launch{position:fixed;bottom:24px;right:25px;box-shadow:0 5px 22px #005b6040;border-radius:50%;width:62px;height:62px;padding:0;background:linear-gradient(145deg,#00bf76,#0cbfcf)}
-#launch svg{width:32px;height:32px}
-#launch:hover{transform:translateY(-2px)}
-#launch:after{content:"Ask OptiBot anything";position:absolute;right:72px;white-space:nowrap;background:#283544;color:white;border-radius:7px;font-size:14px;padding:8px 12px;display:none}
-#launch:hover:after,#launch:focus-visible:after{display:block}
-aside,body.wide aside{position:fixed;right:22px;bottom:22px;z-index:2;width:min(465px,calc(100% - 44px));height:min(720px,calc(100dvh - 56px));box-shadow:0 12px 52px #18324630,0 2px 10px #152c3c14;border:1px solid #dbe5ec}
-body.wide aside{width:min(900px,calc(100% - 44px));height:calc(100dvh - 44px)}
-body.wide section{display:block}
-@media(min-width:801px){body:not(.closed) aside{animation:open-chat .16s ease-out}}
-@keyframes open-chat{from{opacity:0;transform:translateY(12px)}}
-@media(prefers-reduced-motion:reduce){body:not(.closed) aside{animation:none}}
-@media(max-width:1100px){.steps{grid-template-columns:1fr;gap:12px}.picture{width:145px;float:left;margin:0 16px 6px 0}.step{display:flow-root}h1{margin:24px 0}#setup{margin-top:20px}}
-@media(max-width:800px){body:not(.closed) section, nav a, #expand{display:none}aside{width:100%}nav{height:48px;padding:0 14px;gap:12px}main{padding:0 5px 5px}aside header{padding:9px 12px}details{margin-top:6px}#log{padding:10px 16px}form{margin:8px}section{padding:18px}.picture{width:110px}section header{font-size:15px}.step strong{font-size:16px}details p{padding-left:0}}
-@media(max-width:800px){aside,body.wide aside{inset:0;width:100%;height:100dvh;border:none;border-radius:0}#launch{bottom:16px;right:16px}}
-</style>
-<body class="closed">
-<svg style="position:absolute;width:0;height:0" aria-hidden="true">
-<symbol id="cloud" viewBox="0 0 40 34"><path d="M12 28H8a7 7 0 0 1-1-14A12 12 0 0 1 30 10a9 9 0 0 1 2 18h-4"/><rect x="11" y="12" width="18" height="13" rx="2"/><path d="M20 25v5m-5 0h10m-5-15v4m-3-2a3.5 3.5 0 1 0 6 0"/></symbol>
-<symbol id="robot" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="13" rx="3"/><path d="M12 7V3H9m0 9v3m6-3v3M2 12v4m20-4v4"/></symbol>
-<symbol id="plane" viewBox="0 0 24 24"><path d="m3 3 18 9-18 9 3-9zM6 12h15"/></symbol>
-</svg>
-<nav><svg class="cloud"><use href="#cloud"/></svg><strong>Screens</strong>
-<a href="https://support.optisigns.com/" target="_blank" rel="noopener">Help Center ↗</a><small>OptiBot Mini-Clone</small></nav>
-<main>
-<section>
-<header>Home<a href="https://support.optisigns.com/hc/en-us/articles/18823504383891" target="_blank" rel="noopener">Getting started ↗</a></header>
-<h1>Setting up a screen is easy</h1>
-<div class="steps">
-<button class="step download" data-ask="How do I install the OptiSigns player on my display?">
-<div class="picture" aria-hidden="true"><div class="screen"><svg viewBox="0 0 24 24"><path d="M12 3v13m-6-6 6 6 6-6M4 21h16"/></svg><div class="bar"></div></div><div class="popup"><svg><use href="#cloud"/></svg></div></div>
-<strong><i>1</i>Install the player</strong><span>Open the OptiSigns app on your device to see a pairing code.</span>
-</button>
-<button class="step pair" data-ask="How do I pair my first screen with OptiSigns?">
-<div class="picture" aria-hidden="true"><div class="screen"><small>Add screen with pairing code</small>ABCDEF</div><div class="popup">Pairing code<em>ABCDEF</em><b>Pair</b></div></div>
-<strong><i>2</i>Pair your screen</strong><span>Enter the code under Add Screen, then select Pair.</span>
-</button>
-<button class="step video" data-ask="How do I add a YouTube video?">
-<div class="picture" aria-hidden="true"><div class="screen"><svg viewBox="0 0 24 24"><path d="M6 3v18l14-9z"/></svg></div><div class="popup">Content<em>YouTube video</em><b>Save</b></div></div>
-<strong><i>3</i>Start showing content</strong><span>Choose a video or playlist and assign it to your screen.</span>
-</button>
-</div>
-<button id="setup" class="primary" data-ask="I haven't connected a screen yet. Can you walk me through setting up and pairing my first screen?"><svg><use href="#robot"/></svg> Ask OptiBot about setup</button>
-<small>Select a step to ask for help. This demo cannot change your account.</small>
-</section>
-<aside id="chat" role="dialog" aria-label="OptiBot">
-<header>
-<span class="bot"><svg><use href="#robot"/></svg></span><h2>OptiBot</h2>
-<button class="icon" id="reset" title="New chat" aria-label="New chat"><svg viewBox="0 0 24 24"><path d="M3 21 4 16a9 9 0 1 1 4 4zM8 11h8m-4-4v8"/></svg></button>
-<button class="icon" id="expand" title="Change view" aria-label="Change view" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg></button>
-<button class="icon" id="close" title="Minimize OptiBot" aria-label="Minimize OptiBot"><svg viewBox="0 0 24 24"><path d="m5 7 5 5-5 5m9-10 5 5-5 5"/></svg></button>
-</header>
-<details open><summary><svg viewBox="0 0 24 24"><path d="M3 15v-4a9 9 0 1 1 18 0v6c0 4-4 4-8 4"/><rect x="3" y="11" width="5" height="7" rx="2"/><rect x="16" y="11" width="5" height="7" rx="2"/></svg>Contact Support Team</summary>
-<p><a href="mailto:support@optisigns.com">support@optisigns.com</a> · Mon – Fri, 7 AM – 7 PM CDT</p></details>
-<div id="log" role="log" aria-label="Conversation"></div>
-<form><textarea maxlength="1500" aria-label="Ask OptiBot" placeholder="Ask me anything..." required></textarea>
-<footer><small>Gemini · OptiSigns Help Center</small><button id="send" class="primary" aria-label="Send" disabled><svg><use href="#plane"/></svg></button></footer></form>
-</aside>
-<button id="launch" class="primary" aria-label="Ask OptiBot anything" aria-controls="chat" aria-expanded="false"><svg><use href="#robot"/></svg></button>
-</main>
-<script>
-const $ = selector => document.querySelector(selector);
-const sample = null;
-const log = $('#log'), field = $('textarea');
-let turns = [], pending;
-
-function element(parent, tag, text, style) {
-  const node = document.createElement(tag);
-  node.textContent = text;
-  if (style) node.className = style;
-  parent.append(node);
-  return node;
-}
-
-function startChat() {
-  pending?.abort();
-  pending = null;
-  turns = [];
-  field.value = '';
-  log.replaceChildren();
-  element(log, 'strong', "Hi! I'm OptiBot.");
-  element(log, 'p', 'I can help with screen setup, apps and playlists. What would you like to do?');
-  const prompts = sample ? [sample.question] : ['How do I pair my first screen?', 'How do I add a YouTube video?', 'How do I create a playlist?'];
-  for (const question of prompts) {
-    element(log, 'button', question).dataset.ask = question;
-  }
-  syncControls();
-}
-function syncControls() {
-  $('#send').disabled = !!pending || !field.value.trim();
-  document.querySelectorAll('[data-ask]').forEach(b => b.disabled = !!pending);
-}
-function openPanel() {
-  document.body.classList.remove('closed');
-  $('#launch').setAttribute('aria-expanded', 'true');
-  (field.disabled ? $('#reset') : field).focus();
-}
-function renderAnswer(container, answer) {
-  // Use text nodes for generated content. Only Help Center articles become links.
-  const sources = new Map();
-  let list;
-  for (let line of answer.split('\n')) {
-    line = line.trim().replace(/\[([^\]]+)\]\((https:\/\/support\.optisigns\.com\/[^)\s]+)\)/g, '$1 $2');
-    line = line.replace(/https:\/\/support\.optisigns\.com\/hc\/(?:[\w-]+\/)?articles\/(\d+)(?:-[\w%-]+)?/gi, (url, id) => {
-      if (sources.size < 3 && !sources.has(id)) sources.set(id, url);
-      return '';
-    }).replace(/Article URL:\s*/gi, '').trim();
-    if (!line || /^(?:[-*#\s]|sources?:?|references?:?)*$/i.test(line)) continue;
-    const marker = line.match(/^(\d+[.)]|[•*-])\s+/);
-    let target;
-    if (marker) {
-      const tag = /^\d/.test(marker[1]) ? 'ol' : 'ul';
-      if (list?.localName !== tag) list = element(container, tag, '');
-      target = element(list, 'li', '');
-      line = line.slice(marker[0].length);
-    } else {
-      list = null;
-      target = element(container, 'p', '');
-    }
-    for (const part of line.split(/(\*\*[^*]+\*\*)/)) {
-      if (part.startsWith('**') && part.endsWith('**')) element(target, 'strong', part.slice(2, -2));
-      else target.append(part);
-    }
-  }
-  for (const url of sources.values()) {
-    const a = element(container, 'a', 'Article URL: ' + url, 'source');
-    a.href = url;
-    a.target = '_blank';
-    a.rel = 'noopener noreferrer';
-  }
-  element(container, 'time', new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}));
-}
-
-async function ask(question) {
-  if (!question || pending) return;
-  openPanel();
-  if (sample) {
-    log.replaceChildren();
-    element(log, 'p', sample.question, 'user');
-    renderAnswer(element(log, 'div', ''), sample.answer);
-    log.scrollTop = log.scrollHeight;
-    syncControls();
-    return;
-  }
-  const request = new AbortController();
-  pending = request;
-  field.value = '';
-  log.querySelectorAll('[data-ask]').forEach(node => node.remove());
-  element(log, 'p', question, 'user');
-  const reply = element(log, 'div', 'Searching the Help Center…');
-  syncControls();
-  log.scrollTop = log.scrollHeight;
-  const timeout = setTimeout(() => request.abort(), 120000);
-  try {
-    const response = await fetch('/ask', {
-      method: 'POST', headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({question, history: turns.slice(-8)}), signal: request.signal
-    });
-    const data = await response.json();
-    if (pending !== request) return;
-    if (!response.ok) throw new Error(data.error);
-    turns.push({role:'user', content:question}, {role:'assistant', content:data.answer.slice(0,4000)});
-    reply.replaceChildren();
-    renderAnswer(reply, data.answer);
-  } catch (error) {
-    if (pending !== request) return;
-    reply.className = 'error';
-    reply.textContent = request.signal.aborted ? 'Request timed out.' : 'Could not get an answer.';
-    element(reply, 'button', 'Try again').onclick = () => ask(question);
-  } finally {
-    clearTimeout(timeout);
-    if (pending === request) {
-      pending = null;
-      syncControls();
-      log.scrollTop = Math.min(reply.offsetTop - log.offsetTop, log.scrollHeight);
-    }
-  }
-}
-document.addEventListener('click', event => {
-  const button = event.target.closest('[data-ask]');
-  if (button) ask(button.dataset.ask);
-});
-$('#reset').onclick = () => { startChat(); field.focus(); };
-$('#expand').onclick = () => $('#expand').setAttribute('aria-pressed', document.body.classList.toggle('wide'));
-$('#close').onclick = () => {
-  document.body.classList.remove('wide');
-  $('#expand').setAttribute('aria-pressed', 'false');
-  document.body.classList.add('closed');
-  $('#launch').setAttribute('aria-expanded', 'false');
-  $('#launch').focus();
-};
-$('#launch').onclick = openPanel;
-document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && !document.body.classList.contains('closed')) $('#close').click();
-});
-field.oninput = syncControls;
-field.onkeydown = e => {
-  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
-    e.preventDefault();
-    ask(field.value.trim());
-  }
-};
-$('form').onsubmit = e => { e.preventDefault(); ask(field.value.trim()); };
-if (sample) {
-  $('nav small').textContent = 'Offline replay · Saved Gemini response';
-  $('footer small').textContent = 'Saved response · No API calls';
-  field.placeholder = 'Replay mode · Use New chat to restart';
-  field.disabled = true;
-  $('#setup').textContent = 'Replay YouTube example';
-  $('#setup').dataset.ask = sample.question;
-  $('section > small').textContent = 'Run without --replay to ask your own questions.';
-  for (const step of document.querySelectorAll('.step')) {
-    step.removeAttribute('data-ask');
-    step.disabled = true;
-    step.style.opacity = 1;
-  }
-}
-startChat();
-if (location.protocol === 'file:') {
-  log.replaceChildren();
-  element(log, 'p', 'Start the local server, then open OptiBot at the link below.');
-  element(log, 'a', 'Open local OptiBot').href = 'http://127.0.0.1:8765/';
-  field.disabled = true;
-  document.querySelectorAll('[data-ask]').forEach(b => b.disabled = true);
-}
-</script>
-</body>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>OptiBot · Screens</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="styles.css" />
+  <body class="closed">
+    <svg style="position: absolute; width: 0; height: 0" aria-hidden="true">
+      <symbol id="cloud" viewBox="0 0 40 34">
+        <path d="M12 28H8a7 7 0 0 1-1-14A12 12 0 0 1 30 10a9 9 0 0 1 2 18h-4" />
+        <rect x="11" y="12" width="18" height="13" rx="2" />
+        <path d="M20 25v5m-5 0h10m-5-15v4m-3-2a3.5 3.5 0 1 0 6 0" />
+      </symbol>
+      <symbol id="robot" viewBox="0 0 24 24">
+        <rect x="4" y="7" width="16" height="13" rx="3" />
+        <path d="M12 7V3H9m0 9v3m6-3v3M2 12v4m20-4v4" />
+      </symbol>
+      <symbol id="plane" viewBox="0 0 24 24"><path d="m3 3 18 9-18 9 3-9zM6 12h15" /></symbol>
+    </svg>
+    <nav>
+      <svg class="cloud"><use href="#cloud" /></svg><strong>Screens</strong>
+      <a href="https://support.optisigns.com/" target="_blank" rel="noopener">Help Center ↗</a
+      ><small>OptiBot Mini-Clone</small>
+    </nav>
+    <main>
+      <section>
+        <header>
+          Home<a
+            href="https://support.optisigns.com/hc/en-us/articles/18823504383891"
+            target="_blank"
+            rel="noopener"
+            >Getting started ↗</a
+          >
+        </header>
+        <h1>Setting up a screen is easy</h1>
+        <div class="steps">
+          <button class="step download" data-ask="How do I install the OptiSigns player on my display?">
+            <div class="picture" aria-hidden="true">
+              <div class="screen">
+                <svg viewBox="0 0 24 24"><path d="M12 3v13m-6-6 6 6 6-6M4 21h16" /></svg>
+                <div class="bar"></div>
+              </div>
+              <div class="popup">
+                <svg><use href="#cloud" /></svg>
+              </div>
+            </div>
+            <strong><i>1</i>Install the player</strong
+            ><span>Open the OptiSigns app on your device to see a pairing code.</span>
+          </button>
+          <button class="step pair" data-ask="How do I pair my first screen with OptiSigns?">
+            <div class="picture" aria-hidden="true">
+              <div class="screen"><small>Add screen with pairing code</small>ABCDEF</div>
+              <div class="popup">Pairing code<em>ABCDEF</em><b>Pair</b></div>
+            </div>
+            <strong><i>2</i>Pair your screen</strong
+            ><span>Enter the code under Add Screen, then select Pair.</span>
+          </button>
+          <button class="step video" data-ask="How do I add a YouTube video?">
+            <div class="picture" aria-hidden="true">
+              <div class="screen">
+                <svg viewBox="0 0 24 24"><path d="M6 3v18l14-9z" /></svg>
+              </div>
+              <div class="popup">Content<em>YouTube video</em><b>Save</b></div>
+            </div>
+            <strong><i>3</i>Start showing content</strong
+            ><span>Choose a video or playlist and assign it to your screen.</span>
+          </button>
+        </div>
+        <button
+          id="setup"
+          class="primary"
+          data-ask="I haven't connected a screen yet. Can you walk me through setting up and pairing my first screen?"
+        >
+          <svg><use href="#robot" /></svg> Ask OptiBot about setup
+        </button>
+        <small>Select a step to ask for help. This demo cannot change your account.</small>
+      </section>
+      <aside id="chat" role="dialog" aria-label="OptiBot">
+        <header>
+          <span class="bot"
+            ><svg><use href="#robot" /></svg
+          ></span>
+          <h2>OptiBot</h2>
+          <button class="icon" id="reset" title="New chat" aria-label="New chat">
+            <svg viewBox="0 0 24 24"><path d="M3 21 4 16a9 9 0 1 1 4 4zM8 11h8m-4-4v8" /></svg>
+          </button>
+          <button
+            class="icon"
+            id="expand"
+            title="Change view"
+            aria-label="Change view"
+            aria-pressed="false"
+          >
+            <svg viewBox="0 0 24 24">
+              <rect x="3" y="4" width="18" height="16" rx="2" />
+              <path d="M15 4v16" />
+            </svg>
+          </button>
+          <button class="icon" id="close" title="Minimize OptiBot" aria-label="Minimize OptiBot">
+            <svg viewBox="0 0 24 24"><path d="m5 7 5 5-5 5m9-10 5 5-5 5" /></svg>
+          </button>
+        </header>
+        <details open>
+          <summary>
+            <svg viewBox="0 0 24 24">
+              <path d="M3 15v-4a9 9 0 1 1 18 0v6c0 4-4 4-8 4" />
+              <rect x="3" y="11" width="5" height="7" rx="2" />
+              <rect x="16" y="11" width="5" height="7" rx="2" /></svg
+            >Contact Support Team
+          </summary>
+          <p>
+            <a href="mailto:support@optisigns.com">support@optisigns.com</a> · Mon – Fri, 7 AM – 7
+            PM CDT
+          </p>
+        </details>
+        <div id="log" role="log" aria-label="Conversation"></div>
+        <form>
+          <textarea
+            maxlength="1500"
+            aria-label="Ask OptiBot"
+            placeholder="Ask me anything..."
+            required
+          ></textarea>
+          <footer>
+            <small>Gemini · OptiSigns Help Center</small
+            ><button id="send" class="primary" aria-label="Send" disabled>
+              <svg><use href="#plane" /></svg>
+            </button>
+          </footer>
+        </form>
+      </aside>
+      <button
+        id="launch"
+        class="primary"
+        aria-label="Ask OptiBot anything"
+        aria-controls="chat"
+        aria-expanded="false"
+      >
+        <svg><use href="#robot" /></svg>
+      </button>
+    </main>
+    <script>
+      const sample = null;
+    </script>
+    <script src="app.js"></script>
+  </body>
 </html>
