@@ -32,6 +32,18 @@ class LocalChatTest(unittest.TestCase):
         self.assertEqual((status, json.loads(body)), (200, {"answer": "Try Apps."}))
         ask.assert_called_once_with("Then?", "test-only", history=history)
 
+    @patch.object(ChatHandler, "replay", True)
+    @patch("server.assistant.ask")
+    def test_replay_serves_saved_source_and_blocks_api(self, ask):
+        client = HTTPConnection(*self.http.server_address, timeout=4)
+        self.addCleanup(client.close)
+        client.request("GET", "/")
+        page = client.getresponse().read()
+        self.assertNotIn(b"const sample = null;", page)
+        self.assertIn(b"Article URL: https://support.optisigns.com/hc/en-us/articles/360051014713", page)
+        self.assertEqual(self.send({"question": "Hi"})[0], 405)
+        ask.assert_not_called()
+
     @patch("server.assistant.ask")
     def test_bad_requests_do_not_call_gemini(self, ask):
         self.assertEqual(self.send({"question": "Hi"}, "https://example.org")[0], 403)

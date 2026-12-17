@@ -29,7 +29,7 @@ section header{justify-content:space-between;font-size:18px;font-weight:600}
 h1{font-size:clamp(26px,2.3vw,40px);margin:6vh 0 5vh;letter-spacing:-.025em;font-weight:600}
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:4%;max-width:1250px;margin:auto;text-align:left}
 .step{text-align:left;align-self:start;border-radius:12px;padding-bottom:12px;min-width:0}
-.step:hover{background:white;color:#047b6b}.step:hover .picture{box-shadow:0 0 0 2px var(--teal)}
+.step:hover{background:white}.step:enabled:hover{color:#047b6b}.step:enabled:hover .picture{box-shadow:0 0 0 2px var(--teal)}
 .step>span{display:block;color:#667386;margin-top:8px}
 .picture{position:relative;aspect-ratio:1.58;background:var(--soft);border:1px solid #e5ebf2;border-radius:14px;box-shadow:0 2px 4px #182d4014;display:flex;align-items:center;margin-bottom:18px;container-type:inline-size}
 .screen{background:linear-gradient(140deg,#80878f,#393b43);color:white;border-radius:2cqw;border:1.15cqw solid #383c42;width:67%;aspect-ratio:1.66;margin:-8% 0 0 10%;display:grid;align-content:center;justify-items:center;box-shadow:0 4cqw 6cqw #20273738;font-size:7cqw}
@@ -121,6 +121,7 @@ body.wide aside{width:min(940px,100%);margin:auto}
 </main>
 <script>
 const $ = selector => document.querySelector(selector);
+const sample = null;
 const log = $('#log'), field = $('textarea');
 let turns = [], pending;
 
@@ -140,7 +141,8 @@ function startChat() {
   log.replaceChildren();
   element(log, 'strong', "Hi! I'm OptiBot.");
   element(log, 'p', 'I can help with screen setup, apps and playlists. What would you like to do?');
-  for (const question of ['How do I pair my first screen?', 'How do I add a YouTube video?', 'How do I create a playlist?']) {
+  const prompts = sample ? [sample.question] : ['How do I pair my first screen?', 'How do I add a YouTube video?', 'How do I create a playlist?'];
+  for (const question of prompts) {
     element(log, 'button', question).dataset.ask = question;
   }
   syncControls();
@@ -192,6 +194,14 @@ function renderAnswer(container, answer) {
 async function ask(question) {
   if (!question || pending) return;
   openPanel();
+  if (sample) {
+    log.replaceChildren();
+    element(log, 'p', sample.question, 'user');
+    renderAnswer(element(log, 'div', ''), sample.answer);
+    log.scrollTop = log.scrollHeight;
+    syncControls();
+    return;
+  }
   const request = new AbortController();
   pending = request;
   field.value = '';
@@ -247,6 +257,20 @@ field.onkeydown = e => {
   }
 };
 $('form').onsubmit = e => { e.preventDefault(); ask(field.value.trim()); };
+if (sample) {
+  $('nav small').textContent = 'Offline replay · Saved Gemini response';
+  $('footer small').textContent = 'Saved response · No API calls';
+  field.placeholder = 'Replay mode · Use New chat to restart';
+  field.disabled = true;
+  $('#setup').textContent = 'Replay YouTube example';
+  $('#setup').dataset.ask = sample.question;
+  $('section > small').textContent = 'Run without --replay to ask your own questions.';
+  for (const step of document.querySelectorAll('.step')) {
+    step.removeAttribute('data-ask');
+    step.disabled = true;
+    step.style.opacity = 1;
+  }
+}
 startChat();
 if (location.protocol === 'file:') {
   log.replaceChildren();

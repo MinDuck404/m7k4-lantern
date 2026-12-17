@@ -1,11 +1,19 @@
 """Local browser interface. The daily job still runs via main.py."""
 
+import argparse
 import json
 import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import assistant
+
+
+def saved_example():
+    log = Path(__file__).with_name("last-run.txt").read_text(encoding="utf-8")
+    question = log.split("question=", 1)[1].splitlines()[0]
+    answer = log.split("answer_start", 1)[1].split("answer_end", 1)[0].strip()
+    return {"question": question, "answer": answer}
 
 
 def parse_chat(data):
@@ -29,6 +37,8 @@ def parse_chat(data):
 
 
 class ChatHandler(BaseHTTPRequestHandler):
+    replay = False
+
     def reply(self, status, data, media="application/json"):
         body = data if isinstance(data, bytes) else json.dumps(data).encode()
         self.send_response(status)
@@ -43,9 +53,15 @@ class ChatHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path != "/":
             return self.send_error(404)
-        self.reply(200, Path(__file__).with_name("demo.html").read_bytes(), "text/html")
+        page = Path(__file__).with_name("demo.html").read_bytes()
+        if self.replay:
+            sample = json.dumps(saved_example()).replace("<", r"\u003c")
+            page = page.replace(b"const sample = null;", f"const sample = {sample};".encode())
+        self.reply(200, page, "text/html")
 
     def do_POST(self):
+        if self.replay:
+            return self.send_error(405)
         host = self.headers.get("Host")
         if self.path != "/ask":
             return self.send_error(404)
@@ -75,6 +91,9 @@ class ChatHandler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--replay", action="store_true", help="Show the saved YouTube example without calling Gemini")
+    ChatHandler.replay = parser.parse_args().replay
     # Docker publishes this port to loopback only.
     bind = "0.0.0.0" if Path("/.dockerenv").exists() else "127.0.0.1"
     print("OptiBot at http://127.0.0.1:8765", flush=True)
