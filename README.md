@@ -1,32 +1,35 @@
-# OptiSigns Help Assistant
+# OptiBot Mini-Clone
 
-Scrapes 30+ OptiSigns support articles into Markdown and syncs changed files to Gemini File Search. The assistant answers from those files with article URL citations.
+A support panel for OptiSigns, backed by Gemini File Search. It answers questions from indexed Help Center articles and keeps four recent exchanges in the tab. It cannot modify an OptiSigns account.
 
-Open [demo.html](demo.html) in a browser for a guided replay of the saved Gemini answer. The three walkthrough images load from the OptiSigns Help Center.
+## Try it without a key
 
-## Run locally
+With Python 3.12, run `python server.py --replay` and open [the local app](http://127.0.0.1:8765). Select the YouTube question. Replay serves the [recorded API answer](answer.png) from the [earlier 31-document Docker run](last-run.txt). Stop with Ctrl+C.
 
-Requires Python 3.12 and a Gemini API key. Install dependencies and set `API_KEY` (or `GEMINI_API_KEY`) in your shell:
+## Run live
+
+Set `API_KEY` or `GEMINI_API_KEY` in your shell using a Gemini project with File Search access. [.env.sample](.env.sample) lists the names. Keep keys out of Git. API usage may incur charges.
 
 ```sh
 python -m pip install -r requirements.txt
-export API_KEY=your-gemini-api-key
+python -m unittest discover
 python main.py
 python assistant.py "How do I add a YouTube video?"
-python -m unittest discover
+python server.py
 ```
 
-In PowerShell, set the key with `$env:API_KEY = "your-gemini-api-key"`.
+Open the same local URL. Try pairing a screen, then ask a follow-up. **New chat** clears the conversation.
 
-Run the one-shot sync in Docker:
+For Docker, export `API_KEY` first. The default command syncs once and exits.
 
 ```sh
-docker build -t optisigns-help .
-docker run --rm -e API_KEY=your-gemini-api-key optisigns-help
+docker build -t main.py .
+docker run --rm -e API_KEY main.py
+docker run --rm -p 127.0.0.1:8765:8765 -e API_KEY main.py python server.py
 ```
 
-## Design and operations
+## Verify the pipeline
 
-`main.py` runs `scraper.py` and passes its Markdown paths to `assistant.py`. The assistant updates the remote store by article hash, then uses Gemini File Search to answer questions. Uploads request 200-token chunks with 20-token overlap. Gemini does not return an exact chunk count, so logs estimate it using about 1.3 tokens per word.
-
-GitHub Actions runs [daily.yml](.github/workflows/daily.yml) at 02:00 UTC and supports manual runs. Add `API_KEY` as a repository secret. The local Gemini API run is recorded in [last-run.txt](last-run.txt), with its cited YouTube answer in [answer.png](answer.png). This is local API evidence; AI Studio verification and cloud deployment remain pending.
+- **Ingestion.** `scraper.py` converts 30+ English Zendesk articles to Markdown in `articles/`. Gemini splits uploads into 200-token chunks with 20-token overlap to preserve context. Chunk counts are estimates. Run the sync twice. With unchanged hashes, all files should be skipped.
+- **Deployment setup.** Push to a neutrally named GitHub repository. Add the Actions secret `API_KEY`. Run [Daily article sync](.github/workflows/daily.yml) manually under Actions, inspect the log and download the run artifact. The schedule is 02:00 UTC daily.
+- **Reviewer check.** Try OptiBot in a trial account. In [Google AI Studio](https://aistudio.google.com/), use the exact `SYSTEM_PROMPT` in [assistant.py](assistant.py) and the indexed store if available. Ask the YouTube question and capture the cited result. The included screenshot is a local replay. AI Studio verification and cloud deployment are pending.
