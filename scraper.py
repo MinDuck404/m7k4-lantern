@@ -13,10 +13,11 @@ from markdownify import markdownify
 
 ENGLISH_LOCALE = "en-us"
 ARTICLES_URL = f"https://support.optisigns.com/api/v2/help_center/{ENGLISH_LOCALE}/articles.json"
-SEARCH_URL = "https://support.optisigns.com/api/v2/help_center/articles/search.json"
 PAGE_SIZE = 100
 MIN_ARTICLES = 30
 REQUEST_TIMEOUT = 30
+CORE_ARTICLE_IDS = ("18823504383891", "360016374813", "4414558295955", "360059386254")
+YOUTUBE_ARTICLE_ID = "360051014713"
 
 
 def _get_json(url: str, *, params: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -46,30 +47,28 @@ def _fetch_current_articles() -> list[dict[str, Any]]:
     return list(articles.values())[:MIN_ARTICLES]
 
 
-def _fetch_youtube_article() -> dict[str, Any]:
-    url: str | None = SEARCH_URL
-    params: dict[str, Any] | None = {"query": "YouTube", "per_page": PAGE_SIZE}
-    candidates: list[dict[str, Any]] = []
+def _fetch_article_by_id(article_id: str) -> dict[str, Any]:
+    """Fetch one published English article using a validated Zendesk id."""
+    if not re.fullmatch(r"[1-9]\d*", str(article_id)):
+        raise ValueError("Zendesk article ids must be positive decimal numbers.")
 
-    while url:
-        payload = _get_json(url, params=params)
-        params = None
-        candidates.extend(
-            article
-            for article in payload.get("results", [])
-            if "youtube" in str(article.get("title", "")).casefold()
-            and str(article.get("locale", ENGLISH_LOCALE)).casefold() == ENGLISH_LOCALE
-            and str(article.get("body", "")).strip()
-        )
-        url = payload.get("next_page")
-        if candidates:
-            break
+    url = f"https://support.optisigns.com/api/v2/help_center/articles/{article_id}.json"
+    article = _get_json(url).get("article")
+    if (
+        not isinstance(article, dict)
+        or str(article.get("id", "")) != article_id
+        or str(article.get("locale", "")).casefold() != ENGLISH_LOCALE
+        or not str(article.get("body", "")).strip()
+    ):
+        raise RuntimeError(f"Zendesk did not return the published English article {article_id}.")
+    return article
 
-    preferred_title = "how to use youtube with optisigns"
-    return next(
-        (a for a in candidates if str(a.get("title", "")).strip().casefold() == preferred_title),
-        candidates[0] if candidates else None,
-    )
+
+def _fetch_core_articles() -> list[dict[str, Any]]:
+    return [
+        _fetch_article_by_id(article_id)
+        for article_id in (*CORE_ARTICLE_IDS, YOUTUBE_ARTICLE_ID)
+    ]
 
 
 def _article_markdown(article: dict[str, Any]) -> tuple[str, str]:
@@ -113,12 +112,14 @@ def _article_markdown(article: dict[str, Any]) -> tuple[str, str]:
 def scrape(output: Path) -> list[Path]:
     """Write 30 current articles plus a YouTube how-to, returning their paths."""
     articles = _fetch_current_articles()
-    youtube_article = _fetch_youtube_article()
-    if youtube_article is None:
-        raise RuntimeError("Zendesk search returned no YouTube article.")
-
-    if str(youtube_article.get("id", "")) not in {str(a.get("id", "")) for a in articles}:
-        articles.append(youtube_article)
+    by_id = {str(article.get("id", "")): index for index, article in enumerate(articles)}
+    for article in _fetch_core_articles():
+        article_id = str(article.get("id", ""))
+        if article_id in by_id:
+            articles[by_id[article_id]] = article
+        else:
+            by_id[article_id] = len(articles)
+            articles.append(article)
 
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
