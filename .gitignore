@@ -1,0 +1,30 @@
+# Original assignment inputs
+Doc.txt
+OptiSigns_-_Fullstack_Intern_Take-Home_Test.pdf
+
+# Generated article corpus
+articles/
+
+# Environment files and secrets
+.env
+.env.*
+!.env.sample
+
+# Python caches, tooling, and local environments
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+.venv/
+venv/
+env/
+
+# Demo recordings
+*.mp4
+*.mov
+*.webm
+*.avi

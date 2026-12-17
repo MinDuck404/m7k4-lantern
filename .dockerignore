@@ -1,0 +1,29 @@
+.git
+.gitignore
+
+# Original assignment inputs
+Doc.txt
+OptiSigns_-_Fullstack_Intern_Take-Home-Test.pdf
+OptiSigns_-_Fullstack_Intern_Take-Home_Test.pdf
+
+# Generated corpus and local secrets
+articles/
+.env
+.env.*
+!.env.sample
+
+# Python caches and local environments
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.venv/
+venv/
+
+# Demo recordings
+*.mp4
+*.mov
+*.webm
+*.avi
