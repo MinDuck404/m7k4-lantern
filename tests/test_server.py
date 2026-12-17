@@ -4,7 +4,7 @@ from http.client import HTTPConnection
 from threading import Thread
 from unittest.mock import patch
 
-from server import ChatHandler, ThreadingHTTPServer
+from optibot.server import ChatHandler, ThreadingHTTPServer
 
 
 class LocalChatTest(unittest.TestCase):
@@ -25,7 +25,7 @@ class LocalChatTest(unittest.TestCase):
         return response.status, response.read()
 
     @patch.dict("os.environ", API_KEY="test-only")
-    @patch("server.assistant.ask", return_value="Try Apps.")
+    @patch("optibot.server.assistant.ask", return_value="Try Apps.")
     def test_chat(self, ask):
         history = [{"role": "user", "content": "YouTube?"}, {"role": "assistant", "content": "Open Files."}]
         status, body = self.send({"question": " Then? ", "history": history})
@@ -33,7 +33,7 @@ class LocalChatTest(unittest.TestCase):
         ask.assert_called_once_with("Then?", "test-only", history=history)
 
     @patch.dict("os.environ", API_KEY="test-only")
-    @patch("server.assistant.ask", return_value="Try Apps.")
+    @patch("optibot.server.assistant.ask", return_value="Try Apps.")
     def test_localhost_alias_requires_matching_origin(self, ask):
         payload = {"question": "Help"}
         host = "localhost:8766"
@@ -42,7 +42,7 @@ class LocalChatTest(unittest.TestCase):
         ask.assert_called_once()
 
     @patch.object(ChatHandler, "replay", True)
-    @patch("server.assistant.ask")
+    @patch("optibot.server.assistant.ask")
     def test_replay_serves_saved_source_and_blocks_api(self, ask):
         client = HTTPConnection(*self.http.server_address, timeout=4)
         self.addCleanup(client.close)
@@ -53,7 +53,7 @@ class LocalChatTest(unittest.TestCase):
         self.assertEqual(self.send({"question": "Hi"})[0], 405)
         ask.assert_not_called()
 
-    @patch("server.assistant.ask")
+    @patch("optibot.server.assistant.ask")
     def test_bad_requests_do_not_call_gemini(self, ask):
         self.assertEqual(self.send({"question": "Hi"}, "https://example.org")[0], 403)
         for request in [None, {}, {"question": " "}, {"question": "x" * 1501},
@@ -62,7 +62,7 @@ class LocalChatTest(unittest.TestCase):
         ask.assert_not_called()
 
     @patch.dict("os.environ", API_KEY="test-only")
-    @patch("server.assistant.ask", side_effect=RuntimeError("test-only"))
+    @patch("optibot.server.assistant.ask", side_effect=RuntimeError("test-only"))
     def test_provider_exception_stays_private(self, ask):
         status, body = self.send({"question": "YouTube?"})
         self.assertEqual(status, 502)

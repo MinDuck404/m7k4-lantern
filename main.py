@@ -28,11 +28,11 @@ def run_once(
         raise RuntimeError("Set API_KEY or GEMINI_API_KEY before running the daily sync.")
 
     if scrape is None:
-        from scraper import scrape as scrape_articles
+        from optibot.scraper import scrape as scrape_articles
 
         scrape = scrape_articles
     if sync is None:
-        from assistant import sync as sync_articles
+        from optibot.assistant import sync as sync_articles
 
         sync = sync_articles
 

@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-import scraper
+from optibot import scraper
 
 
 def article(article_id: int, title: str | None = None, body: str = "<p>Article body</p>") -> dict:
@@ -53,7 +53,7 @@ class ScraperTests(unittest.TestCase):
             article(360051014713, "How to Use YouTube with OptiSigns"),
         ]
         get = patch(
-            "scraper.requests.get",
+            "optibot.scraper.requests.get",
             side_effect=[
                 Response({"articles": first_page, "next_page": "https://example.test/page/2"}),
                 Response({"articles": second_page, "next_page": None}),
@@ -95,14 +95,14 @@ class ScraperTests(unittest.TestCase):
             article_data = article(42, "Original title")
             article_list = [article(i) for i in range(1, 31)]
             article_list[0] = article_data
-            with patch("scraper._fetch_current_articles", return_value=article_list), patch(
-                "scraper._fetch_core_articles", return_value=[]
+            with patch("optibot.scraper._fetch_current_articles", return_value=article_list), patch(
+                "optibot.scraper._fetch_core_articles", return_value=[]
             ):
                 first_path = scraper.scrape(Path(temp_dir))[0]
             article_data["title"] = "Updated title"
             article_list[0] = article_data
-            with patch("scraper._fetch_current_articles", return_value=article_list), patch(
-                "scraper._fetch_core_articles", return_value=[]
+            with patch("optibot.scraper._fetch_current_articles", return_value=article_list), patch(
+                "optibot.scraper._fetch_core_articles", return_value=[]
             ):
                 second_path = scraper.scrape(Path(temp_dir))[0]
 
@@ -110,7 +110,7 @@ class ScraperTests(unittest.TestCase):
             self.assertIn("# Updated title", second_path.read_text(encoding="utf-8"))
 
     def test_fetch_article_by_id_validates_before_requesting(self) -> None:
-        with patch("scraper.requests.get") as mock_get:
+        with patch("optibot.scraper.requests.get") as mock_get:
             for article_id in ("", "0", "42/other", "https://example.test/42"):
                 with self.subTest(article_id=article_id), self.assertRaises(ValueError):
                     scraper._fetch_article_by_id(article_id)
@@ -122,7 +122,7 @@ class ScraperTests(unittest.TestCase):
             if response_article["id"] == 42:
                 response_article["locale"] = "fr-fr"
             with self.subTest(article=response_article), patch(
-                "scraper.requests.get", return_value=response
+                "optibot.scraper.requests.get", return_value=response
             ), self.assertRaises(RuntimeError):
                 scraper._fetch_article_by_id("42")
 

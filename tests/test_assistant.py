@@ -10,7 +10,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-import assistant
+from optibot import assistant
 
 
 def document(name: str, source: str, digest: str, state: str = "STATE_ACTIVE"):

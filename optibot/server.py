@@ -6,11 +6,13 @@ import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-import assistant
+from . import assistant
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def saved_example():
-    log = Path(__file__).with_name("last-run.txt").read_text(encoding="utf-8")
+    log = (ROOT / "evidence/last-run.txt").read_text(encoding="utf-8")
     question = log.split("question=", 1)[1].splitlines()[0]
     answer = log.split("answer_start", 1)[1].split("answer_end", 1)[0].strip()
     return {"question": question, "answer": answer}
@@ -53,7 +55,7 @@ class ChatHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path != "/":
             return self.send_error(404)
-        page = Path(__file__).with_name("demo.html").read_bytes()
+        page = (ROOT / "web/index.html").read_bytes()
         if self.replay:
             sample = json.dumps(saved_example()).replace("<", r"\u003c")
             page = page.replace(b"const sample = null;", f"const sample = {sample};".encode())
